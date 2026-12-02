@@ -1,16 +1,59 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "buildingreport",
+  "title": "Building Report",
+  "description": "Look up Vancouver rental properties with outstanding bylaw issues and residential standards orders recorded at Halifax civic addresses.",
+  "category": "places",
+  "tags": [
+    "Canada",
+    "rental housing",
+    "bylaw orders",
+    "Vancouver",
+    "Halifax"
+  ],
+  "icon": "building-2",
+  "url": "/buildingreport/",
+  "source": "https://github.com/jsdyer/buildingreport",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Vancouver reports outstanding bylaw issues for licensed rental properties with five or more units. Halifax publishes residential standards order records by civic address.",
+    "cadence": "Daily",
+    "probes": [
+      {
+        "label": "Vancouver source checked",
+        "url": "https://coolcode.ca/buildingreport/data/status.json",
+        "path": [
+          "vancouver",
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "vancouver",
+            "buildings"
+          ],
+          "unit": "civic addresses"
+        }
+      },
+      {
+        "label": "Halifax source checked",
+        "url": "https://coolcode.ca/buildingreport/data/status.json",
+        "path": [
+          "halifax",
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "halifax",
+            "buildings"
+          ],
+          "unit": "civic addresses"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "cities/",
+    "title": "Rental building records by city"
   }
 }

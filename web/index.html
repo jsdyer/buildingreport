@@ -1,40 +1,38 @@
 <!doctype html>
 <html lang="en-CA">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <title>Search Vancouver and Halifax rental building records · CoolCode</title>
+  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./cities/">City guides</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
+    <h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p>
     {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+    <section id="lookup" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Find a building</h2>
+      <form id="search">
+        <div><label for="city">Municipality</label><select id="city"><option value="vancouver">Vancouver, BC</option><option value="halifax">Halifax Regional Municipality, NS</option></select></div>
+        <div><label for="q">Civic address or street</label><input id="q" type="search" placeholder="House number and street" maxlength="160" autocomplete="off"></div>
+        <div><label for="area" id="area-label">Local area</label><select id="area"><option value="">All areas</option></select></div>
+        <div class="actions"><button>Find records</button><button type="button" class="secondary" id="clear">Clear filters</button></div>
+      </form>
+      <p class="hint">Search runs in this tab. Opening a municipal record sends that building address to the municipal data service.</p>
+      <noscript><p>The address search needs JavaScript. Each <a href="./cities/">city guide</a> includes a neighbourhood example, source dates and municipal data links.</p></noscript>
     </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading">Building records</h2><p id="scope"></p><p id="dates" class="hint"></p>
+      <p id="status" role="status" aria-live="polite">Loading city records…</p>
+      <div id="results"></div><div id="paging" class="actions" hidden><button id="prev" class="secondary">Previous</button><button id="next" class="secondary">Next</button></div>
+    </section>
+    <section><h2>Read the municipal records</h2>
+      <p><a href="./cities/vancouver/">Vancouver rental standards and the Kitsilano example</a><br><a href="./cities/halifax/">Halifax residential orders and the Dartmouth example</a></p>
+      <p><a href="/field-notes/reading-halifax-vancouver-rental-records/">How to read rental building records from Halifax and Vancouver</a></p>
+    </section><!-- common-use-links -->
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+  <footer><a href="{{SOURCE_URL}}">Source and methods</a> · {{ISSUE_LINK}}</footer>
+</body></html>

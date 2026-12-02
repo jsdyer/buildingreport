@@ -1,0 +1,48 @@
+name: Refresh municipal building records
+on:
+  schedule:
+    - cron: '13 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: building-records-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check Vancouver
+        id: vancouver
+        continue-on-error: true
+        run: python scripts/refresh.py vancouver
+      - name: Check Halifax
+        id: halifax
+        continue-on-error: true
+        run: python scripts/refresh.py halifax
+      - name: Check captures and generated pages
+        run: |
+          python -m unittest discover -s tests -v
+          python scripts/build.py
+      - name: Publish successful captures and rebuild Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add web/data
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh municipal building record captures'
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main
+      - name: Report individual source failures
+        if: steps.vancouver.outcome == 'failure' || steps.halifax.outcome == 'failure'
+        run: exit 1

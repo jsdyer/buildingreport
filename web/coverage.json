@@ -1,0 +1,24 @@
+{
+  "vancouver": {
+    "name": "Vancouver",
+    "province": "British Columbia",
+    "record": "Outstanding bylaw issues",
+    "areaLabel": "Local area",
+    "example": "Kitsilano",
+    "scope": "The city lists licensed rental properties with five or more units that have unresolved bylaw issues. Most source updates can take about 48 hours to appear.",
+    "source": "https://opendata.vancouver.ca/explore/assets/rental-standards-current-issues/",
+    "help": "https://vancouver.ca/people-programs/rental-and-renter-protection.aspx",
+    "licence": "https://opendata.vancouver.ca/pages/licence/"
+  },
+  "halifax": {
+    "name": "Halifax Regional Municipality",
+    "province": "Nova Scotia",
+    "record": "Residential standards orders",
+    "areaLabel": "Community",
+    "example": "Dartmouth",
+    "scope": "Halifax publishes M-200 residential standards records where an order was issued. One order can cite several bylaw sections. The current municipal layer includes closed orders and omits the separate legacy series.",
+    "source": "https://www.arcgis.com/home/item.html?id=37f516111f4d4ebd81f5dbcbe6270dc6",
+    "help": "https://www.halifax.ca/home/311",
+    "licence": "https://data-hrm.hub.arcgis.com/pages/open-data-licence"
+  }
+}

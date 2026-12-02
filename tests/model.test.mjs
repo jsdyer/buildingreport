@@ -1,21 +1,29 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import test from "node:test";
+import assert from "node:assert/strict";
+import {tokens, filterRecords, describe} from "../web/model.mjs";
+
+const records = [
+  {address:"12 WEST EXAMPLE STREET",area:"Old Town",issues:0,units:null},
+  {address:"120 WEST EXAMPLE STREET",area:"Old Town",issues:2,units:14},
+  {address:"12 WEST EXAMPLE STREET",area:"New Town",issues:1,units:7},
+  {address:"80 THIRD AVENUE",area:"Fourth area",issues:2,units:9}
+];
+
+test("civic numbers match whole tokens and street forms match abbreviations",()=>{
+  assert.deepEqual(filterRecords(records,"12 W. Example St"),[records[0],records[2]]);
+  assert.deepEqual(filterRecords(records,"120 W Example St","Old Town"),[records[1]]);
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test("identical street addresses in distinct areas remain separate",()=>{
+  assert.deepEqual(filterRecords(records,"12 West Example St","New Town"),[records[2]]);
+  assert.deepEqual(filterRecords(records,"80 Third Ave","Fourth area"),[records[3]]);
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
+test("empty criteria, unlisted addresses and sensible normalization",()=>{
+  assert.deepEqual(filterRecords(records),records);
+  assert.deepEqual(filterRecords(records,"99999 Missing"),[]);
+  assert.deepEqual(tokens("Église d’Arc"),["eglise","darc"]);
 });
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
+test("missing fields and zero values have distinct labels",()=>{
+  assert.deepEqual(describe(records[0]),[["Outstanding issues",0],["Rental units","Unreported"]]);
+  const order={orders:2,statuses:{Closed:2},firstStart:null,latestStart:null,latestCompletion:null,datedStarts:0};
+  assert.deepEqual(describe(order).slice(-4),[["Orders with a start date","0 of 2"],["Earliest reported start","Unreported"],["Latest reported start","Unreported"],["Latest reported completion","Unreported"]]);
 });
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });
