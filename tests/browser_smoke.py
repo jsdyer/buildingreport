@@ -71,6 +71,31 @@ def main():
                 page.locator("#city").select_option("vancouver")
                 expect(page.locator("#area")).to_have_value("")
                 expect(page.locator("#status")).to_contain_text(f"{data['buildings']} matching")
+                page.set_viewport_size({"width":320,"height":820})
+                for slug,detail in [("toronto","What went into this score?"),("montreal","See the six building parts")]:
+                    city_data=json.loads((ROOT/f"web/data/{slug}.json").read_text())
+                    page.goto(base+"?city="+slug)
+                    expect(page.locator("#status")).to_contain_text(f"{city_data['buildings']} matching")
+                    page.locator("#sample").click()
+                    expect(page.locator("#q")).to_have_value(config[slug]["sample"])
+                    if not page.locator("#results article").count():
+                        page.locator("#clear").click()
+                    page.get_by_text(detail,exact=True).first.click()
+                    expect(page.locator("#results details dl").first).to_be_visible()
+                    assert "datastore_search?" in page.locator("#results article a").first.get_attribute("href")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    page.screenshot(path=str(screens/f"{slug}.png"))
+                    page.locator("#clear").click()
+                    if slug=="toronto":
+                        page.select_option("#change","lower")
+                        if page.locator("#results article").count():
+                            expect(page.locator("#results article").first).to_contain_text("lower")
+                    else:
+                        page.check("#only")
+                        if page.locator("#results article").count():
+                            expect(page.locator("#results article").first).to_contain_text("Yes")
+                    page.locator("#guide").click()
+                    expect(page.locator("h1")).to_contain_text(config[slug]["name"])
                 assert not errors,errors
                 browser.close()
         finally:

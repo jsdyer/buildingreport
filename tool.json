@@ -1,14 +1,20 @@
 {
   "id": "buildingreport",
   "title": "Building Report",
-  "description": "Look up Vancouver rental properties with outstanding bylaw issues and residential standards orders recorded at Halifax civic addresses.",
+  "description": "Look up a rental address in Vancouver, Halifax, Toronto or Montréal. See what the city checked, when it checked and how to read the result.",
   "category": "places",
   "tags": [
     "Canada",
     "rental housing",
     "bylaw orders",
     "Vancouver",
-    "Halifax"
+    "Halifax",
+    "Toronto",
+    "Montréal",
+    "RentSafeTO",
+    "apartment evaluations",
+    "inspections",
+    "housing conditions"
   ],
   "icon": "building-2",
   "url": "/buildingreport/",
@@ -17,7 +23,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Vancouver reports outstanding bylaw issues for licensed rental properties with five or more units. Halifax publishes residential standards order records by civic address.",
+    "detail": "Vancouver lists outstanding issues, Halifax records residential orders, Toronto scores apartment buildings and Montréal reports preventive inspections. Each city has its own coverage and dates.",
     "cadence": "Daily",
     "probes": [
       {
@@ -45,6 +51,36 @@
         "count_at": {
           "path": [
             "halifax",
+            "buildings"
+          ],
+          "unit": "civic addresses"
+        }
+      },
+      {
+        "label": "Toronto source checked",
+        "url": "https://coolcode.ca/buildingreport/data/status.json",
+        "path": [
+          "toronto",
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "toronto",
+            "buildings"
+          ],
+          "unit": "civic addresses"
+        }
+      },
+      {
+        "label": "Montréal source checked",
+        "url": "https://coolcode.ca/buildingreport/data/status.json",
+        "path": [
+          "montreal",
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "montreal",
             "buildings"
           ],
           "unit": "civic addresses"

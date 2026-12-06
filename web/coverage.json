@@ -8,7 +8,8 @@
     "scope": "The city lists licensed rental properties with five or more units that have unresolved bylaw issues. Most source updates can take about 48 hours to appear.",
     "source": "https://opendata.vancouver.ca/explore/assets/rental-standards-current-issues/",
     "help": "https://vancouver.ca/people-programs/rental-and-renter-protection.aspx",
-    "licence": "https://opendata.vancouver.ca/pages/licence/"
+    "licence": "https://opendata.vancouver.ca/pages/licence/",
+    "short": "Vancouver"
   },
   "halifax": {
     "name": "Halifax Regional Municipality",
@@ -19,6 +20,43 @@
     "scope": "Halifax publishes M-200 residential standards records where an order was issued. One order can cite several bylaw sections. The current municipal layer includes closed orders and omits the separate legacy series.",
     "source": "https://www.arcgis.com/home/item.html?id=37f516111f4d4ebd81f5dbcbe6270dc6",
     "help": "https://www.halifax.ca/home/311",
-    "licence": "https://data-hrm.hub.arcgis.com/pages/open-data-licence"
+    "licence": "https://data-hrm.hub.arcgis.com/pages/open-data-licence",
+    "short": "Halifax"
+  },
+  "toronto": {
+    "name": "Toronto",
+    "province": "Ontario",
+    "short": "Toronto",
+    "record": "RentSafeTO evaluations",
+    "areaLabel": "Ward",
+    "example": "Toronto Centre",
+    "sample": "423 Yonge St",
+    "scope": "RentSafeTO evaluates registered apartment buildings. Higher scores are better on Toronto’s 100-point scale. The city checks shared spaces, systems and grounds. A score cannot tell you the condition of a particular suite. This search starts with the revised 2023 evaluations.",
+    "source": "https://open.toronto.ca/dataset/apartment-building-evaluation/",
+    "help": "https://www.toronto.ca/community-people/housing-shelter/rental-housing-rights-information/housing-property-standards/apartment-building-standards/audits-evaluations/",
+    "licence": "https://open.toronto.ca/open-data-licence/",
+    "credit": "Contains information licensed under the Open Government Licence – Toronto.",
+    "api": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/",
+    "package": "apartment-building-evaluation",
+    "resource": "244f7a02-da5c-425b-b55f-fbdd133dd732",
+    "datedResource": "7fa98ab2-7412-43cd-9270-cb44dd75b573"
+  },
+  "montreal": {
+    "name": "Montréal",
+    "province": "Quebec",
+    "short": "Montréal",
+    "record": "Preventive housing inspections",
+    "areaLabel": "Borough",
+    "example": "Le Sud-Ouest",
+    "sample": "115-141 Avenue Atwater",
+    "scope": "Montréal checks the exterior and shared areas. Lower scores are better here. The scale runs from 1 (excellent) to 6 (very poor). Inspectors skip apartment interiors, plumbing and electrical systems. The city warns that publication can lag behind inspections.",
+    "source": "https://www.donneesquebec.ca/recherche/dataset/vmtl-inspections-preventives-salubrite-service-habitation",
+    "help": "https://montreal.ca/sujets/salubrite-entretien-et-securite-des-logements",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "credit": "Ville de Montréal, Inspections préventives de salubrité, CC BY 4.0. CoolCode translated labels, grouped addresses and corrected two shifted borough and unit fields.",
+    "api": "https://donnees.montreal.ca/api/3/action/",
+    "package": "inspections-preventives-salubrite-service-habitation",
+    "resource": "760cda5d-5c58-4899-8bff-e8119edd6ab3",
+    "datedResource": "760cda5d-5c58-4899-8bff-e8119edd6ab3"
   }
 }

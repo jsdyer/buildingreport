@@ -29,6 +29,14 @@ jobs:
         id: halifax
         continue-on-error: true
         run: python scripts/refresh.py halifax
+      - name: Check Toronto
+        id: toronto
+        continue-on-error: true
+        run: python scripts/refresh.py toronto
+      - name: Check Montreal
+        id: montreal
+        continue-on-error: true
+        run: python scripts/refresh.py montreal
       - name: Check captures and generated pages
         run: |
           python -m unittest discover -s tests -v
@@ -44,5 +52,5 @@ jobs:
           fi
           gh workflow run pages.yml --ref main
       - name: Report individual source failures
-        if: steps.vancouver.outcome == 'failure' || steps.halifax.outcome == 'failure'
+        if: steps.vancouver.outcome == 'failure' || steps.halifax.outcome == 'failure' || steps.toronto.outcome == 'failure' || steps.montreal.outcome == 'failure'
         run: exit 1

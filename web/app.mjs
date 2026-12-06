@@ -1,4 +1,4 @@
-import {filterRecords, describe} from "./model.mjs";
+import {filterRecords, visits, extraMatch} from "./model.mjs?v=2";
 
 const el = id => document.getElementById(id);
 const city = el("city"), area = el("area"), query = el("q");
@@ -21,11 +21,23 @@ function render() {
   for (const record of visible) {
     const card = document.createElement("article");
     card.append(node("h3",record.address), node("p",record.area || "Area unreported"));
-    const fields = document.createElement("dl");
-    for (const [label,value] of describe(record)) fields.append(node("dt",label),node("dd",String(value)));
-    const link = node("a","View municipal source rows");
-    link.href = record.url;
-    card.append(fields,link);
+    const list = pairs => {
+      const fields=node("dl","");
+      for (const [label,value] of pairs) fields.append(node("dt",label),node("dd",String(value)));
+      return fields;
+    };
+    for (const visit of visits(record,config[city.value])) {
+      if (visit.title) card.append(node("h4",visit.title));
+      card.append(list(visit.fields));
+      if (visit.more) {
+        const details=node("details","");
+        details.append(node("summary",visit.detail),list(visit.more),node("p",visit.note));
+        card.append(details);
+      }
+      const link = node("a","View municipal source rows");
+      link.href = visit.url;
+      card.append(link);
+    }
     results.append(card);
   }
   el("paging").hidden = matches.length <= pageSize;
@@ -36,7 +48,7 @@ function render() {
 function search() {
   if (!snapshot) return;
   page = 0;
-  matches = filterRecords(snapshot.records,query.value,area.value);
+  matches = filterRecords(snapshot.records,query.value,area.value).filter(row=>extraMatch(row,el("only").checked,el("change").value));
   render();
 }
 
@@ -53,6 +65,30 @@ async function selectCity(initial=false) {
   area.replaceChildren(new Option("All areas",""));
   el("area-label").textContent = settings.areaLabel;
   el("scope").textContent = settings.scope;
+  el("score-filter").hidden=slug!=="toronto";
+  el("change").value=initial && slug==="toronto" ? params.get("change")||"" : "";
+  if (!el("change").value) el("change").value="";
+  const extra = {montreal:"Only addresses with an offence notice issued without prior warning"};
+  el("extra").hidden=!extra[slug];
+  el("extra-label").textContent=extra[slug]||"";
+  el("only").checked=Boolean(initial && extra[slug] && params.get("only")==="1");
+  el("guide").href="./cities/"+slug+"/";
+  el("guide").textContent="How to read "+settings.short+" records";
+  const sample=el("sample");
+  sample.hidden=false;
+  sample.textContent="Try "+(settings.sample||settings.example);
+  sample.onclick=()=>{
+    if (!snapshot) return;
+    query.value=settings.sample||"";
+    area.value=settings.sample?"":settings.example;
+    el("only").checked=false;el("change").value="";
+    search();
+    el("results-heading").scrollIntoView();
+  };
+  el("credit").replaceChildren();
+  const source=node("a",settings.short+" data"),licence=node("a","Licence");
+  source.href=settings.source; licence.href=settings.licence;
+  el("credit").append(source," · ",licence,settings.credit?" · "+settings.credit:"");
   el("dates").textContent = "";
   results.replaceChildren(); el("paging").hidden = true;
   status.textContent = "Loading city records…";
@@ -67,6 +103,8 @@ async function selectCity(initial=false) {
       area.value = requested;
     }
     el("dates").textContent = `Source updated ${capture.source_updated_at.replace("T"," ").replace("Z"," UTC")}. Last checked ${capture.checked_at.replace("T"," ").replace("Z"," UTC")}.`;
+    const dates=capture.records.flatMap(row=>(row.evaluations||row.inspections||[]).map(e=>e.date)).sort();
+    if (dates.length) el("dates").prepend("Visits in this file run from "+dates[0]+" to "+dates.at(-1)+". ");
     search();
   } catch {
     if (request === loadSequence) status.textContent = "The city extract could not be loaded. Reload this page or open the city guide below.";
@@ -75,8 +113,10 @@ async function selectCity(initial=false) {
 
 form.addEventListener("submit",event => {event.preventDefault();search()});
 area.addEventListener("change",search);
+el("only").addEventListener("change",search);
+el("change").addEventListener("change",search);
 city.addEventListener("change",()=>{ if (config) selectCity() });
-el("clear").addEventListener("click",()=>{query.value="";area.value="";search();query.focus()});
+el("clear").addEventListener("click",()=>{query.value="";area.value="";el("only").checked=false;el("change").value="";search();query.focus()});
 for (const [id,delta] of [["prev",-1],["next",1]]) el(id).addEventListener("click",()=>{page+=delta;render();el("results-heading").scrollIntoView({block:"start"})});
 try {
   config = await data("coverage.json");

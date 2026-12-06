@@ -1,4 +1,4 @@
-"""Collect privacy-minimized civic-address summaries from Vancouver and Halifax."""
+"""Collect privacy-minimized civic-address summaries from municipal open data."""
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -10,8 +10,11 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from evaluations import collect_evaluations
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "web/data"
+CITIES = json.loads((ROOT / "web/coverage.json").read_text())
 VAN = "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/rental-standards-current-issues"
 HRM = "https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/PPLC_Residential_Standards_Violations/FeatureServer/0"
 VFIELDS = "streetnumber,street,totaloutstanding,totalunits,geo_local_area"
@@ -104,7 +107,7 @@ def collect(city):
             raise ValueError("The Vancouver extract and published row count differ")
         updated = datetime.fromisoformat(info["data_processed"]).astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
         buildings = vancouver(rows)
-    else:
+    elif city == "halifax":
         info = fetch(HRM, f="json")
         ids = fetch(HRM + "/query", where="1=1",returnIdsOnly="true",f="json")["objectIds"]
         rows = []
@@ -116,6 +119,8 @@ def collect(city):
             raise ValueError("Incomplete Halifax export")
         updated = timestamp(info["editingInfo"]["lastEditDate"])
         buildings = halifax(rows)
+    else:
+        updated,rows,buildings=collect_evaluations(city,CITIES[city],fetch)
     if not rows or not buildings:
         raise ValueError("Review the empty source before replacing the last successful capture")
     return {"city":city,"checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
@@ -133,7 +138,7 @@ def refresh(city):
     capture = collect(city)
     write(DATA / (city + ".json"), capture)
     status = {}
-    for name in ("vancouver","halifax"):
+    for name in CITIES:
         path = DATA / (name + ".json")
         if path.exists():
             record = json.loads(path.read_text())
@@ -144,5 +149,5 @@ def refresh(city):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("city",choices=["vancouver","halifax"])
+    parser.add_argument("city",choices=CITIES)
     refresh(parser.parse_args().city)

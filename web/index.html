@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>Search Vancouver and Halifax rental building records · CoolCode</title>
-  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
+  <title>Search rental building records in Toronto, Montréal, Vancouver and Halifax · CoolCode</title>
+  <link rel="stylesheet" href="./style.css?v=2"><script type="module" src="./app.mjs?v=2"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -16,21 +16,24 @@
     <section id="lookup" aria-labelledby="lookup-title">
       <h2 id="lookup-title">Find a building</h2>
       <form id="search">
-        <div><label for="city">Municipality</label><select id="city"><option value="vancouver">Vancouver, BC</option><option value="halifax">Halifax Regional Municipality, NS</option></select></div>
+        <div><label for="city">Municipality</label><select id="city">{{CITY_OPTIONS}}</select></div>
         <div><label for="q">Civic address or street</label><input id="q" type="search" placeholder="House number and street" maxlength="160" autocomplete="off"></div>
         <div><label for="area" id="area-label">Local area</label><select id="area"><option value="">All areas</option></select></div>
+        <div id="score-filter" hidden><label for="change">Last two Toronto evaluations</label><select id="change"><option value="">All records</option><option value="higher">Score went up</option><option value="lower">Score went down</option><option value="same">Score stayed the same</option></select></div>
+        <label id="extra" hidden><input type="checkbox" id="only"> <span id="extra-label"></span></label>
         <div class="actions"><button>Find records</button><button type="button" class="secondary" id="clear">Clear filters</button></div>
       </form>
-      <p class="hint">Search runs in this tab. Opening a municipal record sends that building address to the municipal data service.</p>
+      <p id="starts"><button type="button" class="secondary" id="sample" hidden></button> <a id="guide" href="./cities/">Read the city guide</a></p>
+      <p class="hint">Search runs in this tab. Opening a source link sends the address or record identifier to the municipal data service.</p>
       <noscript><p>The address search needs JavaScript. Each <a href="./cities/">city guide</a> includes a neighbourhood example, source dates and municipal data links.</p></noscript>
     </section>
     <section aria-labelledby="results-heading">
-      <h2 id="results-heading">Building records</h2><p id="scope"></p><p id="dates" class="hint"></p>
+      <h2 id="results-heading">Building records</h2><p id="scope"></p><p id="dates" class="hint"></p><p class="hint" id="credit"></p>
       <p id="status" role="status" aria-live="polite">Loading city records…</p>
       <div id="results"></div><div id="paging" class="actions" hidden><button id="prev" class="secondary">Previous</button><button id="next" class="secondary">Next</button></div>
     </section>
     <section><h2>Read the municipal records</h2>
-      <p><a href="./cities/vancouver/">Vancouver rental standards and the Kitsilano example</a><br><a href="./cities/halifax/">Halifax residential orders and the Dartmouth example</a></p>
+      <p>{{CITY_GUIDES}}</p>
       <p><a href="/field-notes/reading-halifax-vancouver-rental-records/">How to read rental building records from Halifax and Vancouver</a></p>
     </section><!-- common-use-links -->
   </main>

@@ -108,6 +108,10 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
+        cities=json.loads((stage/"coverage.json").read_text())
+        options="".join(f'<option value="{escape(k)}">{escape(c["name"])}</option>' for k,c in cities.items())
+        guides="<br>".join(f'<a href="./cities/{escape(k)}/">{escape(c["short"])} · {escape(c["record"])} in {escape(c["example"])}</a>' for k,c in cities.items())
+        page=page.replace("{{CITY_OPTIONS}}",options).replace("{{CITY_GUIDES}}",guides)
         common = read_common_pages(root)
         links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
         marker = "<!-- common-use-links -->"
