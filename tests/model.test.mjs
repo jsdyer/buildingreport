@@ -49,3 +49,40 @@ test("Montréal missing components, leading zeros and notices survive display",(
   assert.equal(visit.fields[1][1],"3 of 6");
   assert.equal(new URL(visit.url).searchParams.get("q"),'{"no_dossier":"00105"}');
 });
+
+test("two dated evaluations separate inspection from adjustment and published result",()=>{
+  const row={evaluations:[
+    {id:"51",date:"2026-07-22",visit:92,adjustment:-2,score:90,areas:44},
+    {id:"52",date:"2026-01-01",visit:100,adjustment:0,score:100,areas:45},
+    {id:"51",date:"2024-07-16",visit:91,adjustment:0,score:91,areas:44},
+    {id:"51",date:"2023-07-16",visit:60,adjustment:0,score:60,areas:40}
+  ]};
+  const [a,b]=visits(row,settings);
+  assert.deepEqual(a.comparison.columns,["2024-07-16","2026-07-22"]);
+  assert.deepEqual(a.comparison.rows.map(r=>r.slice(1)),[[91,92],[0,-2],[91,90],[44,44]]);
+  assert.match(a.comparison.summary,/rose 1 point. Final score fell 1 point/);
+  assert.match(a.comparison.checks[0].question,/deduction of 2 points/);
+  assert.deepEqual(JSON.parse(new URL(a.comparison.checks[1].url).searchParams.get("filters")),
+    {RSN:"51","EVALUATION COMPLETED ON":"2024-07-16"});
+  assert.ok(extraMatch(row,false,"opposite"));
+  assert.equal(a.comparison.checks.length,2);
+  assert.equal(b.comparison.checks.length,1);
+  row.evaluations[0].visit=91;
+  assert.ok(extraMatch(row,false,"flat"));
+  assert.ok(!extraMatch(row,false,"opposite"));
+  assert.match(visits(row,settings)[0].comparison.summary,/differs/);
+});
+
+test("a missing mark remains unknown, including beside a zero, and differing coverage is flagged",()=>{
+  const row={evaluations:[
+    {id:"1",date:"2026-07-01",visit:null,adjustment:0,score:0,areas:39},
+    {id:"1",date:"2025-07-01",visit:0,adjustment:null,score:30,areas:35}
+  ]};
+  const [result]=visits(row,settings);
+  assert.match(result.comparison.summary,/Inspection score change unknown/);
+  assert.match(result.comparison.summary,/different number of areas/);
+  assert.deepEqual(result.comparison.rows[0].slice(1),[0,"Unreported"]);
+  assert.deepEqual(result.comparison.rows[1].slice(1),["Unreported",0]);
+  assert.ok(!extraMatch(row,false,"opposite"));
+  assert.ok(!extraMatch(row,false,"flat"));
+});

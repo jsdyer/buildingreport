@@ -31,6 +31,7 @@
     "areaLabel": "Ward",
     "example": "Toronto Centre",
     "sample": "423 Yonge St",
+    "comparisonSample": "10 Glen Everest Rd",
     "scope": "RentSafeTO evaluates registered apartment buildings. Higher scores are better on Toronto’s 100-point scale. The city checks shared spaces, systems and grounds. A score cannot tell you the condition of a particular suite. This search starts with the revised 2023 evaluations.",
     "source": "https://open.toronto.ca/dataset/apartment-building-evaluation/",
     "help": "https://www.toronto.ca/community-people/housing-shelter/rental-housing-rights-information/housing-property-standards/apartment-building-standards/audits-evaluations/",

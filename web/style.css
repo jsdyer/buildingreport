@@ -24,3 +24,14 @@ h4{margin:.9rem 0 .3rem}details{margin:.5rem 0 .8rem;max-width:42rem;padding:.65
 summary{cursor:pointer;font-weight:650;color:var(--deep)}summary:focus-visible{outline:3px solid #bc6517}
 #scope,#credit{max-width:49rem}
 #results article{overflow-wrap:anywhere}
+#score-filter{grid-column:1/-1;max-width:29rem;width:100%}
+.comparison{max-width:42rem}
+.comparison table{width:100%;background:var(--card);font-variant-numeric:tabular-nums}
+.comparison caption{text-align:left;color:var(--muted);padding-bottom:.35rem;font-size:.92rem}
+.comparison thead{color:white;background:var(--deep)}
+.comparison th:first-child{width:40%}
+.comparison td,.comparison th:not(:first-child){text-align:right}
+.comparison tr:nth-child(3){background:#d8e9dd;font-weight:700}
+.checklist{background:#fcf1d8;border-left:4px solid #b67829}
+.checklist p{margin-top:.65rem}
+@media(max-width:26rem){.comparison th,.comparison td{padding:.38rem .25rem;font-size:.89rem}.comparison th:first-child{width:34%}}

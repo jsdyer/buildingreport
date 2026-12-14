@@ -96,6 +96,37 @@ def main():
                             expect(page.locator("#results article").first).to_contain_text("Yes")
                     page.locator("#guide").click()
                     expect(page.locator("h1")).to_contain_text(config[slug]["name"])
+                records=json.loads((ROOT/"web/data/toronto.json").read_text())["records"]
+                for width in (1200,320):
+                    page.set_viewport_size({"width":width,"height":950})
+                    page.goto(base+"?city=toronto")
+                    expect(page.locator("#status")).to_contain_text(" matching")
+                    page.locator("#comparison-sample").click()
+                    expect(page.locator("#q")).to_have_value(config["toronto"]["comparisonSample"])
+                    # Keep checking real city rows after the example gets a new evaluation.
+                    if not page.locator(".comparison").count():
+                        page.locator("#clear").click()
+                    card=page.locator("#results article").first
+                    name=card.locator("h3").inner_text()
+                    history=next(r for r in records if r["address"]==name)["evaluations"]
+                    pair=[e for e in history if e["id"]==history[0]["id"]][:2]
+                    comparison=card.locator(".comparison").first
+                    for index,key in enumerate(("visit","adjustment","score","areas")):
+                        values=[str(e[key]) if e[key] is not None else "Unreported" for e in reversed(pair)]
+                        expect(comparison.locator("tbody tr").nth(index).locator("td")).to_have_text(values)
+                    comparison.locator("summary").click()
+                    expect(comparison.locator("a")).to_have_count(len(pair))
+                    for i,e in enumerate(pair):
+                        link=comparison.locator("a").nth(i)
+                        expect(link).to_contain_text(e["date"])
+                        assert e["date"] in link.get_attribute("href")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    comparison.screenshot(path=str(screens/f"toronto-comparison-{width}.png"))
+                    page.locator("#clear").click()
+                    for mode in ("opposite","flat"):
+                        page.select_option("#change",mode)
+                        if page.locator("#results article").count():
+                            expect(page.locator(".comparison").first).to_be_visible()
                 assert not errors,errors
                 browser.close()
         finally:

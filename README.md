@@ -3,8 +3,16 @@
 [Search municipal rental building records](https://coolcode.ca/buildingreport/) in Vancouver, Halifax Regional Municipality, Toronto and Montréal. [City guides and worked examples](https://coolcode.ca/buildingreport/cities/) are readable with JavaScript disabled.
 
 <!-- coolcode:guide -->
-Try 423 Yonge Street in Toronto to compare RentSafeTO scores across visits. Higher is better there. In Montréal, try Avenue Atwater and expand the six building parts to see which ones were rated. A 1 is excellent and a 6 is very poor. Vancouver counts outstanding issues and Halifax groups residential orders, including closed ones. Each guide explains what a missing record can mean.
+Compare Toronto’s 10 Glen Everest Rd across two visits. The inspection score rose from 91 to 92 in July 2026, but a two-point deduction brought the final score down to 90. Open Questions for a viewing to check the city rows and ask which order or notice affected the score. Higher is better there. In Montréal, try Avenue Atwater and expand the six building parts to see which ones were rated. A 1 is excellent and a 6 is very poor. Vancouver counts outstanding issues and Halifax groups residential orders, including closed ones. Each guide explains what a missing record can mean.
 <!-- /coolcode:guide -->
+
+## Comparing visits
+
+[10 Glen Everest Rd](https://coolcode.ca/buildingreport/?city=toronto&q=10+Glen+Everest+Rd) illustrates why an inspection can improve while the published score falls. The July 16, 2024 and July 22, 2026 evaluations each covered 44 areas. The adjustment changed from 0 to −2. The city data can change, so check the dates on the current rows. At [423 Yonge St](https://coolcode.ca/buildingreport/?city=toronto&q=423+Yonge+St), ask what changed between visits.
+
+Toronto comparisons use the latest one or two evaluations per registration in the selected extract. The inspection, adjustment, final score and number of areas come directly from the city. A missing field stays unreported. We flag when the components do not sum to the published score or the area count changes. Matching counts alone cannot establish identical coverage. The opposite-direction and flat-inspection filters require both visits to report all three score fields. A matching address still shows every registration.
+
+Questions for a viewing links each Toronto question to its dated municipal row. These are prompts, not evidence of an order’s identity, a completed repair or current conditions inside any unit. Other cities have separate prompts for their own published measures. The tool does not store searches. Links to examples include search parameters in the page URL. Opening a record sends its address or identifiers to the data publisher.
 
 ## Municipal sources
 
@@ -17,7 +25,7 @@ Try 423 Yonge Street in Toronto to compare RentSafeTO scores across visits. High
 
 ## Expand or customize
 
-City names, scope, source/terms/contact links and worked-example areas are in `web/coverage.json`. To change the local example, set `example` to the exact area name in that city’s normalized JSON, set an optional address shortcut with `sample`, then rebuild. The lookup derives its area menu from every recorded area and accepts arbitrary civic-address queries. A new municipal source requires a collector (see `scripts/evaluations.py` for the CKAN adapters), a documented record definition, tests for its units and grouping, city controls, an independent freshness probe and a workflow step.
+City names, scope, source/terms/contact links and worked-example areas are in `web/coverage.json`. To change the local example, set `example` to the exact area name in that city’s normalized JSON, set an optional address shortcut with `sample`, set Toronto’s comparison shortcut with `comparisonSample`, then rebuild. The lookup derives its area menu from every recorded area and accepts arbitrary civic-address queries. A new municipal source requires a collector (see `scripts/evaluations.py` for the CKAN adapters), a documented record definition, tests for its units and grouping, city controls, an independent freshness probe and a workflow step.
 
 Run `python scripts/refresh.py CITY` separately for each of `vancouver`, `halifax`, `toronto` and `montreal`. All use public municipal endpoints without API credentials. The individual city files under `web/data/` contain the source update, successful check timestamp, municipal row count and building aggregates. The status index repeats those times and counts for the hub. A malformed, empty or incomplete extract fails before the city snapshot is replaced. The daily collector checks all cities independently at 11:13 UTC and deploys successful captures through the Pages workflow. The repository guard is a weekly check on disabled collectors. The hub watchdog monitors each city's last successful check separately.
 

@@ -1,4 +1,4 @@
-import {filterRecords, visits, extraMatch} from "./model.mjs?v=2";
+import {filterRecords, visits, extraMatch} from "./model.mjs?v=3";
 
 const el = id => document.getElementById(id);
 const city = el("city"), area = el("area"), query = el("q");
@@ -11,6 +11,37 @@ function node(tag, text) {
   const item = document.createElement(tag);
   item.textContent = text;
   return item;
+}
+
+function comparisonView(comparison) {
+  const wrap=node("div","");
+  wrap.className="comparison";
+  const table=node("table","");
+  table.createCaption().textContent="RentSafeTO · Higher scores are better";
+  const head=table.createTHead().insertRow();
+  for (const title of ["Evaluation",...comparison.columns]) {
+    const th=node("th",title);
+    th.scope="col";
+    head.append(th);
+  }
+  const body=table.createTBody();
+  for (const [label,...values] of comparison.rows) {
+    const row=body.insertRow(), th=node("th",label);
+    th.scope="row";
+    row.append(th,...values.map(value=>node("td",value)));
+  }
+  const checklist=node("details","");
+  checklist.className="checklist";
+  checklist.append(node("summary","Questions for a viewing"));
+  for (const item of comparison.checks) {
+    const line=node("p",""), link=node("a","City record · "+item.date);
+    link.href=item.url;
+    line.append(link,node("br",""),item.question);
+    checklist.append(line);
+  }
+  checklist.append(node("small","These building records cannot confirm repairs or the condition of a suite today."));
+  wrap.append(table,node("p",comparison.summary),checklist);
+  return wrap;
 }
 
 function render() {
@@ -29,6 +60,12 @@ function render() {
     for (const visit of visits(record,config[city.value])) {
       if (visit.title) card.append(node("h4",visit.title));
       card.append(list(visit.fields));
+      if (visit.comparison) card.append(comparisonView(visit.comparison));
+      if (visit.question) {
+        const question=node("p","");
+        question.append(node("strong","Ask at a viewing"),node("br",""),visit.question);
+        card.append(question);
+      }
       if (visit.more) {
         const details=node("details","");
         details.append(node("summary",visit.detail),list(visit.more),node("p",visit.note));
@@ -77,14 +114,19 @@ async function selectCity(initial=false) {
   const sample=el("sample");
   sample.hidden=false;
   sample.textContent="Try "+(settings.sample||settings.example);
-  sample.onclick=()=>{
+  const comparison=el("comparison-sample");
+  comparison.hidden=!settings.comparisonSample;
+  comparison.textContent=settings.comparisonSample?"Compare scores at "+settings.comparisonSample:"";
+  const tryAddress=address=>{
     if (!snapshot) return;
-    query.value=settings.sample||"";
-    area.value=settings.sample?"":settings.example;
+    query.value=address||"";
+    area.value=address?"":settings.example;
     el("only").checked=false;el("change").value="";
     search();
     el("results-heading").scrollIntoView();
   };
+  sample.onclick=()=>tryAddress(settings.sample);
+  comparison.onclick=()=>tryAddress(settings.comparisonSample);
   el("credit").replaceChildren();
   const source=node("a",settings.short+" data"),licence=node("a","Licence");
   source.href=settings.source; licence.href=settings.licence;

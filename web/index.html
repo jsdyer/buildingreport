@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Search rental building records in Toronto, Montréal, Vancouver and Halifax · CoolCode</title>
-  <link rel="stylesheet" href="./style.css?v=2"><script type="module" src="./app.mjs?v=2"></script>
+  <link rel="stylesheet" href="./style.css?v=3"><script type="module" src="./app.mjs?v=3"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -19,11 +19,11 @@
         <div><label for="city">Municipality</label><select id="city">{{CITY_OPTIONS}}</select></div>
         <div><label for="q">Civic address or street</label><input id="q" type="search" placeholder="House number and street" maxlength="160" autocomplete="off"></div>
         <div><label for="area" id="area-label">Local area</label><select id="area"><option value="">All areas</option></select></div>
-        <div id="score-filter" hidden><label for="change">Last two Toronto evaluations</label><select id="change"><option value="">All records</option><option value="higher">Score went up</option><option value="lower">Score went down</option><option value="same">Score stayed the same</option></select></div>
+        <div id="score-filter" hidden><label for="change">Last two Toronto evaluations</label><select id="change"><option value="">All records</option><option value="higher">Score went up</option><option value="lower">Score went down</option><option value="same">Score stayed the same</option><option value="opposite">Inspection and final score went opposite ways</option><option value="flat">Inspection flat, final score changed</option></select></div>
         <label id="extra" hidden><input type="checkbox" id="only"> <span id="extra-label"></span></label>
         <div class="actions"><button>Find records</button><button type="button" class="secondary" id="clear">Clear filters</button></div>
       </form>
-      <p id="starts"><button type="button" class="secondary" id="sample" hidden></button> <a id="guide" href="./cities/">Read the city guide</a></p>
+      <p id="starts"><button type="button" class="secondary" id="sample" hidden></button> <button type="button" class="secondary" id="comparison-sample" hidden></button> <a id="guide" href="./cities/">Read the city guide</a></p>
       <p class="hint">Search runs in this tab. Opening a source link sends the address or record identifier to the municipal data service.</p>
       <noscript><p>The address search needs JavaScript. Each <a href="./cities/">city guide</a> includes a neighbourhood example, source dates and municipal data links.</p></noscript>
     </section>
