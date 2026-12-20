@@ -90,8 +90,9 @@ function matchingAddresses() {
 }
 
 const choices = el("suggestions");
-let active = -1;
+let active = -1, pendingSuggestions = false;
 function dismiss(){
+  pendingSuggestions = false;
   active = -1;
   choices.hidden = true;
   choices.replaceChildren();
@@ -101,7 +102,11 @@ function dismiss(){
 
 function suggest(){
   dismiss();
-  if (!snapshot || query.value.trim().length < 2) return;
+  if (query.value.trim().length < 2) return;
+  if (!snapshot) {
+    pendingSuggestions = true;
+    return;
+  }
   const candidates = matchingAddresses();
   for (const [index, row] of candidates.slice(0,4).entries()){
     const option = node("li",row.address);
@@ -151,7 +156,7 @@ query.addEventListener("keydown",event=>{
   }else if(event.key==="Enter" && active>=0){
     event.preventDefault();
     choices.children[active].click();
-  }else if(event.key==="Escape" && !choices.hidden){
+  }else if(event.key==="Escape" && (!choices.hidden || pendingSuggestions)){
     event.preventDefault();
     dismiss();
   }
@@ -179,10 +184,13 @@ async function data(path) {
 
 async function selectCity(initial=false) {
   const request = ++loadSequence, slug = city.value, settings = config[slug];
+  const typedEarly = initial && query.value.length > 0;
+  const keepSuggestions = typedEarly && pendingSuggestions;
   dismiss();
+  pendingSuggestions = keepSuggestions;
   snapshot = null;
   el("method").textContent = settings.short+" records";
-  query.value = initial ? (params.get("q") || "") : "";
+  if (!typedEarly) query.value = initial ? (params.get("q") || "") : "";
   area.replaceChildren(new Option("All areas",""));
   el("area-label").textContent = settings.areaLabel;
   el("scope").textContent = settings.scope;
@@ -231,7 +239,10 @@ async function selectCity(initial=false) {
     el("dates").textContent = `Source updated ${capture.source_updated_at.replace("T"," ").replace("Z"," UTC")}. Last checked ${capture.checked_at.replace("T"," ").replace("Z"," UTC")}.`;
     const dates=capture.records.flatMap(row=>(row.evaluations||row.inspections||[]).map(e=>e.date)).sort();
     if (dates.length) el("dates").prepend("Visits in this file run from "+dates[0]+" to "+dates.at(-1)+". ");
+    // Typing while the city file loads should behave like typing after it arrives.
+    const showChoices = pendingSuggestions && document.activeElement === query;
     search();
+    if (showChoices) suggest();
   } catch {
     if (request === loadSequence) status.textContent = "The city extract could not be loaded. Reload this page or open the city guide below.";
   }

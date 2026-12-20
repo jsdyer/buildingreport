@@ -92,6 +92,20 @@ def main():
                 choices.locator("li").first.click()
                 expect(page.locator("article h3").first).to_have_text(chosen["address"])
                 expect(choices).to_be_hidden()
+                # Hold the new city's response until the reader has typed.
+                pending=[]
+                page.route("**/data/toronto.json",lambda route:pending.append(route),times=1)
+                address=json.loads((ROOT/"web/data/toronto.json").read_text())["records"][0]["address"]
+                with page.expect_request("**/data/toronto.json"):
+                    page.select_option("#city","toronto")
+                box.fill(address)
+                expect(choices).to_be_hidden()
+                pending.pop().continue_()
+                expect(choices.locator("li").first).to_contain_text(address)
+                box.press("ArrowDown")
+                box.press("Enter")
+                expect(page.locator("article h3").first).to_have_text(address)
+                expect(choices).to_be_hidden()
                 page.set_viewport_size({"width":320,"height":820})
                 for slug,detail in [("toronto","What went into this score?"),("montreal","See the six building parts")]:
                     city_data=json.loads((ROOT/f"web/data/{slug}.json").read_text())
