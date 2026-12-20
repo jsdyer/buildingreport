@@ -4,34 +4,46 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Search rental building records in Toronto, Montréal, Vancouver and Halifax · CoolCode</title>
-  <link rel="stylesheet" href="./style.css?v=3"><script type="module" src="./app.mjs?v=3"></script>
+  <link rel="stylesheet" href="./style.css?v=3"><link rel="stylesheet" href="./street.css">
+  <script type="module" src="./app.mjs?v=street"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
   <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./cities/">City guides</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
+    <div class="street">
+      <div><h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p></div>
+      <div class="buildings" aria-hidden="true"></div>
+    </div>
     <section id="lookup" aria-labelledby="lookup-title">
       <h2 id="lookup-title">Find a building</h2>
       <form id="search">
         <div><label for="city">Municipality</label><select id="city">{{CITY_OPTIONS}}</select></div>
-        <div><label for="q">Civic address or street</label><input id="q" type="search" placeholder="House number and street" maxlength="160" autocomplete="off"></div>
+        <div class="address">
+          <label for="q">Civic address or street</label>
+          <input id="q" type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="suggestions" placeholder="Number and street, or street only" maxlength="160" autocomplete="off">
+          <ul id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
+        </div>
         <div><label for="area" id="area-label">Local area</label><select id="area"><option value="">All areas</option></select></div>
         <div id="score-filter" hidden><label for="change">Last two Toronto evaluations</label><select id="change"><option value="">All records</option><option value="higher">Score went up</option><option value="lower">Score went down</option><option value="same">Score stayed the same</option><option value="opposite">Inspection and final score went opposite ways</option><option value="flat">Inspection flat, final score changed</option></select></div>
         <label id="extra" hidden><input type="checkbox" id="only"> <span id="extra-label"></span></label>
-        <div class="actions"><button>Find records</button><button type="button" class="secondary" id="clear">Clear filters</button></div>
+        <div class="actions"><button class="submit"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" stroke="currentColor" stroke-width="2.7" fill="none"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>Find records</button><button type="button" class="secondary" id="clear">Clear filters</button></div>
       </form>
       <p id="starts"><button type="button" class="secondary" id="sample" hidden></button> <button type="button" class="secondary" id="comparison-sample" hidden></button> <a id="guide" href="./cities/">Read the city guide</a></p>
       <p class="hint">Search runs in this tab. Opening a source link sends the address or record identifier to the municipal data service.</p>
       <noscript><p>The address search needs JavaScript. Each <a href="./cities/">city guide</a> includes a neighbourhood example, source dates and municipal data links.</p></noscript>
     </section>
-    <section aria-labelledby="results-heading">
-      <h2 id="results-heading">Building records</h2><p id="scope"></p><p id="dates" class="hint"></p><p class="hint" id="credit"></p>
+    <section class="report" aria-labelledby="results-heading">
+      <div class="report-head"><h2 id="results-heading" tabindex="-1">Building records</h2><a href="#lookup" id="edit">Edit search ↑</a></div>
+      <aside class="source-notes" aria-label="About these records">
+        <h3 id="method">About the data</h3>
+        <p id="scope"></p><p id="dates" class="hint"></p><p class="hint" id="credit"></p>
+      </aside>
       <p id="status" role="status" aria-live="polite">Loading city records…</p>
       <div id="results"></div><div id="paging" class="actions" hidden><button id="prev" class="secondary">Previous</button><button id="next" class="secondary">Next</button></div>
     </section>
+    {{COMMITMENTS}}
     <section><h2>Read the municipal records</h2>
       <p>{{CITY_GUIDES}}</p>
       <p><a href="/field-notes/reading-halifax-vancouver-rental-records/">How to read rental building records from Halifax and Vancouver</a></p>

@@ -82,10 +82,92 @@ function render() {
   el("next").disabled = start + visible.length >= matches.length;
 }
 
+// Keep the partial address in memory only. Use the same data and filters
+// as the full lookup so suggestions never lead to a hidden result.
+function matchingAddresses() {
+  return filterRecords(snapshot.records,query.value,area.value)
+    .filter(row=>extraMatch(row,el("only").checked,el("change").value));
+}
+
+const choices = el("suggestions");
+let active = -1;
+function dismiss(){
+  active = -1;
+  choices.hidden = true;
+  choices.replaceChildren();
+  query.removeAttribute("aria-activedescendant");
+  query.setAttribute("aria-expanded","false");
+}
+
+function suggest(){
+  dismiss();
+  if (!snapshot || query.value.trim().length < 2) return;
+  const candidates = matchingAddresses();
+  for (const [index, row] of candidates.slice(0,4).entries()){
+    const option = node("li",row.address);
+    option.id = "address-"+index;
+    option.setAttribute("role","option");
+    option.setAttribute("aria-selected","false");
+    if (row.area) option.append(node("span",row.area));
+    option.addEventListener("mousedown",event=>event.preventDefault());
+    option.addEventListener("click",()=>{
+      query.value = row.address;
+      // Narrow the area only when it distinguishes identical addresses.
+      if (row.area && candidates.some(r => r.address===row.address && r.area!==row.area)) {
+        area.value = row.area;
+      }
+      form.requestSubmit();
+    });
+    choices.append(option);
+  }
+  if(candidates.length>1){
+    const all=node("li","Show all "+candidates.length+" matching addresses");
+    all.id="address-all";
+    all.setAttribute("role","option");
+    all.setAttribute("aria-selected","false");
+    all.addEventListener("mousedown",event=>event.preventDefault());
+    all.addEventListener("click",()=>form.requestSubmit());
+    choices.append(all);
+  }
+  choices.hidden = !choices.childElementCount;
+  query.setAttribute("aria-expanded",String(!choices.hidden));
+}
+query.addEventListener("input",event=>{ if(!event.isComposing) suggest() });
+query.addEventListener("blur",dismiss);
+query.addEventListener("keydown",event=>{
+  if(event.isComposing)return;
+  if(event.key==="ArrowUp" || event.key==="ArrowDown"){
+    if(choices.hidden)suggest();
+    const count = choices.childElementCount;
+    if(!count)return;
+    event.preventDefault();
+    if(active>=0) choices.children[active].setAttribute("aria-selected","false");
+    if(event.key==="ArrowDown") active = (active+1)%count;
+    else active = active<=0 ? count-1 : active-1;
+    const item = choices.children[active];
+    item.setAttribute("aria-selected","true");
+    query.setAttribute("aria-activedescendant",item.id);
+    item.scrollIntoView({block:"nearest"});
+  }else if(event.key==="Enter" && active>=0){
+    event.preventDefault();
+    choices.children[active].click();
+  }else if(event.key==="Escape" && !choices.hidden){
+    event.preventDefault();
+    dismiss();
+  }
+});
+
+function showResults(){
+  const heading=el("results-heading");
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:"start"});
+}
+
 function search() {
+  dismiss();
   if (!snapshot) return;
   page = 0;
-  matches = filterRecords(snapshot.records,query.value,area.value).filter(row=>extraMatch(row,el("only").checked,el("change").value));
+  matches = matchingAddresses();
   render();
 }
 
@@ -97,7 +179,9 @@ async function data(path) {
 
 async function selectCity(initial=false) {
   const request = ++loadSequence, slug = city.value, settings = config[slug];
+  dismiss();
   snapshot = null;
+  el("method").textContent = settings.short+" records";
   query.value = initial ? (params.get("q") || "") : "";
   area.replaceChildren(new Option("All areas",""));
   el("area-label").textContent = settings.areaLabel;
@@ -123,7 +207,7 @@ async function selectCity(initial=false) {
     area.value=address?"":settings.example;
     el("only").checked=false;el("change").value="";
     search();
-    el("results-heading").scrollIntoView();
+    showResults();
   };
   sample.onclick=()=>tryAddress(settings.sample);
   comparison.onclick=()=>tryAddress(settings.comparisonSample);
@@ -153,13 +237,19 @@ async function selectCity(initial=false) {
   }
 }
 
-form.addEventListener("submit",event => {event.preventDefault();search()});
+form.addEventListener("submit",event => {event.preventDefault();search();showResults()});
+el("edit").addEventListener("click",event=>{
+  event.preventDefault();
+  el("lookup").scrollIntoView({block:"start"});
+  query.focus({preventScroll:true});
+  query.select();
+});
 area.addEventListener("change",search);
 el("only").addEventListener("change",search);
 el("change").addEventListener("change",search);
 city.addEventListener("change",()=>{ if (config) selectCity() });
 el("clear").addEventListener("click",()=>{query.value="";area.value="";el("only").checked=false;el("change").value="";search();query.focus()});
-for (const [id,delta] of [["prev",-1],["next",1]]) el(id).addEventListener("click",()=>{page+=delta;render();el("results-heading").scrollIntoView({block:"start"})});
+for (const [id,delta] of [["prev",-1],["next",1]]) el(id).addEventListener("click",()=>{page+=delta;render();showResults()});
 try {
   config = await data("coverage.json");
   if (Object.hasOwn(config,params.get("city"))) city.value = params.get("city");
