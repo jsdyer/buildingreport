@@ -4,6 +4,19 @@ import json
 import re
 
 
+def preview_tags(canonical):
+    if not canonical or not canonical.startswith("https://coolcode.ca/buildingreport/"):
+        return ""
+    toronto = canonical.endswith(("/toronto-rental-orders/", "/cities/toronto/"))
+    image = "preview-toronto" if toronto else "preview"
+    alt = ("Toronto rental orders. Compare notices, orders and RentSafeTO visits." if toronto
+           else "Building Report. Find rental records before the viewing.")
+    return f'''<meta property="og:image" content="https://coolcode.ca/buildingreport/{image}.png">
+<meta property="og:image:alt" content="{alt}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_CA"><meta name="twitter:card" content="summary_large_image">'''
+
+
 def add_search_metadata(page, tool, *, category="UtilitiesApplication", datasets=()):
     slug = tool["id"]
     on_coolcode = (slug != "coolcode-tool-template"
@@ -31,6 +44,7 @@ def add_search_metadata(page, tool, *, category="UtilitiesApplication", datasets
             f'<meta property="og:description" content="{escape(tool["description"], quote=True)}">',
             '<meta property="og:type" content="website">']
     if canonical:
+        tags.append(preview_tags(canonical))
         tags.append(f'<meta property="og:url" content="{escape(canonical, quote=True)}">')
         if not re.search(r'<link\b[^>]*\brel=[\"\x27]canonical[\"\x27]', page, re.I):
             tags.append(f'<link rel="canonical" href="{escape(canonical, quote=True)}">')

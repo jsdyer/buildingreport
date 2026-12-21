@@ -1,7 +1,7 @@
 {
   "id": "buildingreport",
   "title": "Building Report",
-  "description": "Look up a rental address in Vancouver, Halifax, Toronto or Montréal. See what the city checked, when it checked and how to read the result.",
+  "description": "Find rental inspection records in Toronto, Montréal, Vancouver and Halifax. Compare dated orders with Toronto scores and print questions for a viewing.",
   "category": "places",
   "tags": [
     "Canada",
@@ -14,7 +14,11 @@
     "RentSafeTO",
     "apartment evaluations",
     "inspections",
-    "housing conditions"
+    "housing conditions",
+    "rental violations",
+    "property standards",
+    "Toronto rental orders",
+    "apartment viewing"
   ],
   "icon": "building-2",
   "url": "/buildingreport/",
@@ -23,7 +27,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Vancouver lists outstanding issues, Halifax records residential orders, Toronto scores apartment buildings and Montréal reports preventive inspections. Each city has its own coverage and dates.",
+    "detail": "City records cover Vancouver issues, Halifax orders, Montréal inspections and Toronto evaluations matched to dated notices and orders. Coverage and status definitions vary.",
     "cadence": "Daily",
     "probes": [
       {

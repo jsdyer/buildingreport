@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from city_pages import publish_city_pages
+import toronto_page
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,7 +132,8 @@ def build(root=ROOT):
                           url=f'{tool["url"]}{entry["slug"]}/')
             body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
             (directory / "index.html").write_text(body, encoding="utf-8")
-        publish_city_pages(stage, tool, common)
+        toronto_page.publish(stage, tool, page, render_page)
+        publish_city_pages(stage, tool, [*common, dict(slug=toronto_page.SLUG)])
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

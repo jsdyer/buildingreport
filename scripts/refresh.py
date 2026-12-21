@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 from evaluations import collect_evaluations
+import toronto_orders
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "web/data"
@@ -123,7 +124,10 @@ def collect(city):
         updated,rows,buildings=collect_evaluations(city,CITIES[city],fetch)
     if not rows or not buildings:
         raise ValueError("Review the empty source before replacing the last successful capture")
-    return {"city":city,"checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
+    extra={}
+    if city=="toronto":
+        extra["enforcement"]=toronto_orders.collect(CITIES[city],buildings,fetch)
+    return {**extra,"city":city,"checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
             "source_updated_at":updated,"source_rows":len(rows),"buildings":len(buildings),"records":buildings}
 
 

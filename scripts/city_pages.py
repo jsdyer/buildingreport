@@ -4,6 +4,7 @@ from html import escape
 import json
 from pathlib import Path
 from urllib.parse import urlencode
+from search_metadata import preview_tags
 from xml.etree import ElementTree as ET
 
 FIELD_NOTE = "/field-notes/reading-halifax-vancouver-rental-records/"
@@ -16,6 +17,7 @@ def page(tool, route, title, description, body, prefix):
     return f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · Building Report</title><meta name="description" content="{escape(description)}"><link rel="canonical" href="{escape(canonical)}">
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}"><meta property="og:url" content="{escape(canonical)}">
+<meta property="og:type" content="website">{preview_tags(canonical)}
 <script type="application/ld+json">{encoded}</script><link rel="stylesheet" href="{prefix}style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="{escape(tool['id'])}">
 <a class="skip" href="#main">Skip to content</a><header><a href="{prefix}">← Building Report</a><a href="https://coolcode.ca/">CoolCode.ca</a></header>
@@ -84,6 +86,7 @@ def guide(city, settings, capture):
         sample=escape(urlencode({"city":city,"q":settings["sample"]}),quote=True)
         extra=f'<p><a href="../../?{sample}#lookup">Try {escape(settings["sample"])}</a></p>'
         if city=="toronto":
+            extra+='<p><a href="../../toronto-rental-orders/">Check dated Toronto orders and notices alongside the score</a></p>'
             extra+=f'<a href="../../?{query}&amp;change=lower#lookup">See addresses where a score fell</a>'
         else:
             extra+=f'<a href="../../?{query}&amp;only=1#lookup">Show addresses with an offence notice without prior warning</a>'

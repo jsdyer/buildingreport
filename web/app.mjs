@@ -1,5 +1,9 @@
 import {filterRecords, visits, extraMatch} from "./model.mjs?v=3";
 
+import {matchesFile} from "./order-model.mjs";
+import {filingPanel,toolsPanel} from "./order-view.mjs";
+
+const focused=document.body.classList.contains("toronto-files");
 const el = id => document.getElementById(id);
 const city = el("city"), area = el("area"), query = el("q");
 const form = el("search"), status = el("status"), results = el("results");
@@ -57,7 +61,12 @@ function render() {
       for (const [label,value] of pairs) fields.append(node("dt",label),node("dd",String(value)));
       return fields;
     };
-    for (const visit of visits(record,config[city.value])) {
+    const settings=config[city.value];
+    const history=visits(record,settings);
+    const enforcement=record.files&&snapshot.enforcement;
+    if (enforcement && record.files.length)
+      card.append(filingPanel(record,settings,snapshot,matches.length===1));
+    for (const visit of history) {
       if (visit.title) card.append(node("h4",visit.title));
       card.append(list(visit.fields));
       if (visit.comparison) card.append(comparisonView(visit.comparison));
@@ -75,6 +84,8 @@ function render() {
       link.href = visit.url;
       card.append(link);
     }
+    if (enforcement && !record.files.length) card.append(filingPanel(record,settings,snapshot,false));
+    card.append(toolsPanel(record,history,settings,snapshot));
     results.append(card);
   }
   el("paging").hidden = matches.length <= pageSize;
@@ -86,7 +97,7 @@ function render() {
 // as the full lookup so suggestions never lead to a hidden result.
 function matchingAddresses() {
   return filterRecords(snapshot.records,query.value,area.value)
-    .filter(row=>extraMatch(row,el("only").checked,el("change").value));
+    .filter(row=>extraMatch(row,el("only").checked,el("change").value) && matchesFile(row,el("filing").value));
 }
 
 const choices = el("suggestions");
@@ -197,11 +208,14 @@ async function selectCity(initial=false) {
   el("score-filter").hidden=slug!=="toronto";
   el("change").value=initial && slug==="toronto" ? params.get("change")||"" : "";
   if (!el("change").value) el("change").value="";
+  el("filing-filter").hidden=slug!=="toronto";
+  el("filing").value=initial && slug==="toronto" ? params.get("filing")||"" : "";
+  if (!el("filing").value) el("filing").value="";
   const extra = {montreal:"Only addresses with an offence notice issued without prior warning"};
   el("extra").hidden=!extra[slug];
   el("extra-label").textContent=extra[slug]||"";
   el("only").checked=Boolean(initial && extra[slug] && params.get("only")==="1");
-  el("guide").href="./cities/"+slug+"/";
+  el("guide").href=new URL("./cities/"+slug+"/",import.meta.url).href;
   el("guide").textContent="How to read "+settings.short+" records";
   const sample=el("sample");
   sample.hidden=false;
@@ -213,7 +227,7 @@ async function selectCity(initial=false) {
     if (!snapshot) return;
     query.value=address||"";
     area.value=address?"":settings.example;
-    el("only").checked=false;el("change").value="";
+    el("only").checked=false;el("change").value="";el("filing").value="";
     search();
     showResults();
   };
@@ -224,11 +238,27 @@ async function selectCity(initial=false) {
   source.href=settings.source; licence.href=settings.licence;
   el("credit").append(source," · ",licence,settings.credit?" · "+settings.credit:"");
   el("dates").textContent = "";
+  el("method-files").replaceChildren();
   results.replaceChildren(); el("paging").hidden = true;
   status.textContent = "Loading city records…";
   try {
     const capture = await data("data/"+slug+".json");
     if (request !== loadSequence) return;
+    if (capture.enforcement) {
+      const info=capture.enforcement,dates=info.editions;
+      const method=el("method-files");
+      const source=node("a","Toronto investigation data");
+      source.href=settings.enforcement.source;
+      const compact=node("details","");
+      compact.append(node("summary","How the address match works"),
+        node("p","We match an exact civic address to a single registration. Files with multiple addresses or no issue date are excluded. The city includes active investigations and those closed in the last two years. We show only dated orders and notices."),
+        node("p","The city’s separate map can also show fire, health and building code records. Report links require the same address and registration in its "+info.mapDate+" map index."),
+        node("p","City editions (UTC) · "+Object.entries(dates).map(([name,stamp])=>name+" "+stamp.slice(0,16).replace("T"," ")).join(" · ")),source);
+      method.append(node("p",info.files.toLocaleString("en-CA")+" dated files matched "+info.addresses.toLocaleString("en-CA")+" addresses. Investigation data updated "+dates.Investigations.slice(0,10)+".","hint"),compact);
+    } else if (slug==="toronto") {
+      el("filing-filter").hidden=true;el("filing").value="";
+      el("method-files").textContent="Orders and notices are unavailable in this edition.";
+    }
     snapshot = capture;
     for (const value of [...new Set(capture.records.map(row=>row.area).filter(Boolean))].sort()) area.add(new Option(value,value));
     if (initial && params.get("area")) {
@@ -257,13 +287,22 @@ el("edit").addEventListener("click",event=>{
 });
 area.addEventListener("change",search);
 el("only").addEventListener("change",search);
+el("filing").addEventListener("change",search);
 el("change").addEventListener("change",search);
 city.addEventListener("change",()=>{ if (config) selectCity() });
-el("clear").addEventListener("click",()=>{query.value="";area.value="";el("only").checked=false;el("change").value="";search();query.focus()});
+el("clear").addEventListener("click",()=>{query.value="";area.value="";el("only").checked=false;el("change").value="";el("filing").value="";search();query.focus()});
 for (const [id,delta] of [["prev",-1],["next",1]]) el(id).addEventListener("click",()=>{page+=delta;render();showResults()});
 try {
   config = await data("coverage.json");
-  if (Object.hasOwn(config,params.get("city"))) city.value = params.get("city");
+  if (focused) {
+    city.value="toronto";
+    if (!params.has("q")&&!params.has("area")&&!params.has("filing")&&!params.has("change")&&!query.value) {
+      params.set("q",config.toronto.comparisonSample);
+      query.addEventListener("focus",()=>{
+        if(query.value===config.toronto.comparisonSample) query.select();
+      },{once:true});
+    }
+  } else if (Object.hasOwn(config,params.get("city"))) city.value = params.get("city");
   await selectCity(true);
 } catch {
   status.textContent = "The lookup could not be loaded. The city guides below include worked examples and source links.";

@@ -50,6 +50,8 @@ def toronto(rows):
         group(groups,key,"evaluations").append(dict(id=code,date=day,units=count(row["CONFIRMED UNITS"]),
             score=number(row["CURRENT BUILDING EVAL SCORE"]),areas=count(row["NO OF AREAS EVALUATED"]),
             visit=number(row["PROACTIVE BUILDING SCORE"]),adjustment=number(row["CURRENT REACTIVE SCORE"],-100,0)))
+        if address != row["SITE ADDRESS"].strip():
+            groups[key]["ambiguous"]=True
     for building in groups.values():
         building["evaluations"].sort(key=lambda r:r["date"],reverse=True)
     return [groups[k] for k in sorted(groups)]

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 226">
+<title>Toronto apartment towers above a tree-lined street</title>
+<defs>
+  <pattern id="windows" width="33" height="25" patternUnits="userSpaceOnUse">
+    <path fill="#fee2a7" d="M6 2h22v13H6z"/><path fill="#183f44" d="M7 3h7v11H7zm9 0h11v11H16z"/>
+    <path stroke="#562f2a" stroke-width="2" d="M0 19h33"/>
+  </pattern>
+  <pattern id="decks" width="43" height="25" patternUnits="userSpaceOnUse">
+    <path fill="#244345" d="M7 3h26v18H7z"/><path fill="#a9d3bb" d="M10 4h10v11H10z"/>
+    <path fill="#e4d9ba" d="M0 13h43v8H0z"/><path stroke="#244345" stroke-width="2" d="M0 12h43M0 21h43"/>
+    <path stroke="#7a755a" d="M4 13v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7"/>
+  </pattern>
+  <g id="tree"><path d="M0 38v37" stroke="#724e32" stroke-width="6"/><path d="M-17 16C-10 -9 9 -7 17 13Q34 50 2 57Q-35 54 -17 16" fill="#286554"/><path d="M1 2Q26 14 17 44Q9 56 1 55" fill="#88a75b"/></g>
+</defs>
+<circle cx="147" cy="126" r="75" fill="#ffcd73"/>
+<path fill="#c5d7c6" d="M19 212v-55h23v-12h23v48h20v-65h12v-10h21v10h13v77h70v-94h22V95h29V65h31v97h42v-42h97v-9h41V90h18v80h39v-37h18v79z"/>
+<path d="M122 211l16-119h8l16 119m-30-118h19l9-14h-36zm3-14h14V63h-14z" fill="#77948b"/>
+<path d="M141 4h3l3 60h-10z" fill="#994733"/><path stroke="#fff9e1" stroke-width="5" d="M139 18h6m-7 14h7m-7 14h8"/>
+<path d="M121 77h41v5h-41z" fill="#20484b"/>
+<path fill="none" stroke="#407b72" stroke-width="2.5" d="M46 79l11 5 8-8m-2 14 10 4 7-6M414 29l12 6 13-9"/>
+<g>
+ <path fill="#1c4749" d="M235 28h116v18H235z"/>
+ <path fill="#a84930" d="M211 40h159v169H211z"/>
+ <path fill="#d98150" d="M211 40h124v169H211z"/>
+ <path fill="url(#windows)" d="M219 46h106v143H219z"/>
+ <path fill="url(#decks)" d="M254 45h48v140h-48z"/>
+ <path fill="#234649" d="M205 37h169v7H205zM249 185h55v6h-55zM257 191h39v19h-39z"/>
+ <path fill="#ffcb7a" d="M262 193h12v17h-12zm16 0h13v17h-13z"/>
+</g>
+<path fill="#edb371" d="M344 83h114v126H344z"/><path fill="#24605b" d="M458 83h33v127h-33z"/>
+<path fill="#fbebdb" d="M372 72h75v12h-75z"/>
+<path fill="url(#decks)" d="M354 90h93v110h-93z"/>
+<path fill="#1c4749" d="M338 81h157v7H338z"/>
+<use href="#tree" x="62" y="138"/><use href="#tree" x="170" y="138"/><use href="#tree" x="333" y="138"/><use href="#tree" x="494" y="138"/>
+<path d="M17 211h536" stroke="#193d37" stroke-width="5" stroke-linecap="round"/><path d="M51 220h124m213 0h131" stroke="#c88655" stroke-width="3"/>
+</svg>

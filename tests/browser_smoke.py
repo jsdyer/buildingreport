@@ -162,6 +162,58 @@ def main():
                         page.select_option("#change",mode)
                         if page.locator("#results article").count():
                             expect(page.locator(".comparison").first).to_be_visible()
+                toronto=json.loads((ROOT/"web/data/toronto.json").read_text())
+                example=next((b for b in toronto["records"] if b["address"].lower()==config["toronto"]["comparisonSample"].lower()),None)
+                target=example if example and example["files"] else next(b for b in toronto["records"] if b["files"])
+                for width in (1280,390,320):
+                    page.set_viewport_size({"width":width,"height":920})
+                    page.goto(base+"toronto-rental-orders/")
+                    expect(page.locator("#city")).to_have_value("toronto")
+                    expect(page.locator("#q")).to_have_value(config["toronto"]["comparisonSample"])
+                    if target is not example:
+                        page.locator("#q").fill(target["address"])
+                        page.locator("#q").press("Enter")
+                    expect(page.locator(".counts strong").first).to_have_text(str(len(target["files"])))
+                    page.screenshot(path=str(screens/f"files-{width}.png"))
+                    if page.locator(".jump").count():
+                        page.locator(".jump button").first.click()
+                        assert page.evaluate("document.activeElement.tagName==='H4'")
+                        page.locator(".jump button").last.click()
+                        assert page.locator(".viewing details").first.evaluate("d=>d.open")
+                        page.locator(".viewing summary").first.click()
+                    details=page.locator(".timeline").first
+                    if not details.get_attribute("open") and not details.evaluate("d=>d.open"):
+                        details.locator("summary").click()
+                    expect(details.locator("ol li")).to_have_count(len(target["files"]))
+                    if details.locator("button[value=closed]").count():
+                        details.locator("button[value=closed]").click()
+                        expect(details.locator("ol li")).to_have_count(sum(f["state"]=="Closed" for f in target["files"]))
+                    details.locator("button[value=all]").click()
+                    expect(details.locator("ol li").first).to_contain_text(target["files"][0]["date"])
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    first=page.locator(".viewing").first
+                    first.locator("summary").click()
+                    page.evaluate("""() => {
+                      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:s=>{window.testCopy=s}}});
+                      window.print=()=>{window.testPrint=document.querySelector('.one-address').textContent}
+                    }""")
+                    first.get_by_text("Copy notes",exact=True).click()
+                    first.get_by_text("Print one address",exact=True).click()
+                    assert page.evaluate("window.testCopy===window.testPrint && window.testCopy.includes('Questions for the viewing')")
+                    assert not page.locator(".one-address").count()
+                    assert page.locator(".viewing a").first.get_attribute("href").startswith("/elevatordiary/#q=")
+                    page.locator("#clear").click()
+                    page.select_option("#filing","after")
+                    expected=sum(any(f["date"]>b["evaluations"][0]["date"] for f in b["files"]) for b in toronto["records"])
+                    if expected:expect(page.locator("#status")).to_contain_text(f"{expected} matching")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    page.locator("#clear").click()
+                    expect(page.locator("#filing")).to_have_value("")
+                page.goto(base)
+                page.locator(".filing-start").click()
+                expect(page.locator("link[rel=canonical]")).to_have_attribute("href","https://coolcode.ca/buildingreport/toronto-rental-orders/")
+                expect(page.locator('meta[property="og:image"]')).to_have_attribute("content","https://coolcode.ca/buildingreport/preview-toronto.png")
+                assert page.locator('script[type="application/ld+json"]').evaluate("el=>JSON.parse(el.textContent)['@graph'][0].url")=="https://coolcode.ca/buildingreport/toronto-rental-orders/"
                 assert not errors,errors
                 browser.close()
         finally:

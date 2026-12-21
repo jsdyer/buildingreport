@@ -27,7 +27,7 @@
     "name": "Toronto",
     "province": "Ontario",
     "short": "Toronto",
-    "record": "RentSafeTO evaluations",
+    "record": "RentSafeTO evaluations, orders and notices",
     "areaLabel": "Ward",
     "example": "Toronto Centre",
     "sample": "423 Yonge St",
@@ -40,7 +40,28 @@
     "api": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/",
     "package": "apartment-building-evaluation",
     "resource": "244f7a02-da5c-425b-b55f-fbdd133dd732",
-    "datedResource": "7fa98ab2-7412-43cd-9270-cb44dd75b573"
+    "datedResource": "7fa98ab2-7412-43cd-9270-cb44dd75b573",
+    "enforcement": {
+      "package": "municipal-licensing-and-standards-investigation-activity",
+      "source": "https://open.toronto.ca/dataset/municipal-licensing-and-standards-investigation-activity/",
+      "report": "https://www.toronto.ca/community-people/housing-shelter/rental-housing-rights-information/housing-property-standards/apartment-building-standards/rental-building-violations-inspections/rental-building-violations-report/",
+      "map": "https://www.toronto.ca/community-people/housing-shelter/rental-housing-rights-information/housing-property-standards/apartment-building-standards/rental-building-violations-inspections/",
+      "mapLayer": "https://services3.arcgis.com/b9WvedVPoizGfvfD/arcgis/rest/services/COT_Consolidated_Property_Violation/FeatureServer/0",
+      "tables": {
+        "Investigations": {
+          "csv": "05994276-0021-47e1-afa0-ca874733b98f",
+          "data": "fbaaf87a-558d-4437-95b3-7d8a6c6db7eb"
+        },
+        "Addresses": {
+          "csv": "e951bde8-19ae-48aa-af5f-efb2cc52813a",
+          "data": "977671c0-b3c8-4dee-8305-2a688a5756ad"
+        },
+        "Deficiencies": {
+          "csv": "199c8123-ff7b-40bc-a415-7177e50359ea",
+          "data": "47b74562-e799-4f0d-bdd4-e2ce17af5240"
+        }
+      }
+    }
   },
   "montreal": {
     "name": "Montréal",

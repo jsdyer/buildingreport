@@ -5,7 +5,9 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Search rental building records in Toronto, Montréal, Vancouver and Halifax · CoolCode</title>
   <link rel="stylesheet" href="./style.css?v=3"><link rel="stylesheet" href="./street.css">
-  <script type="module" src="./app.mjs?v=street2"></script>
+  <link rel="stylesheet" href="./orders.css">
+  <meta name="referrer" content="no-referrer">
+  <script type="module" src="./app.mjs?v=case-files"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -16,6 +18,7 @@
       <div><h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p></div>
       <div class="buildings" aria-hidden="true"></div>
     </div>
+    {{COMMITMENTS}}
     <section id="lookup" aria-labelledby="lookup-title">
       <h2 id="lookup-title">Find a building</h2>
       <form id="search">
@@ -27,6 +30,14 @@
         </div>
         <div><label for="area" id="area-label">Local area</label><select id="area"><option value="">All areas</option></select></div>
         <div id="score-filter" hidden><label for="change">Last two Toronto evaluations</label><select id="change"><option value="">All records</option><option value="higher">Score went up</option><option value="lower">Score went down</option><option value="same">Score stayed the same</option><option value="opposite">Inspection and final score went opposite ways</option><option value="flat">Inspection flat, final score changed</option></select></div>
+        <div id="filing-filter" hidden><label for="filing">Toronto orders and notices</label>
+          <select id="filing">
+            <option value="">All addresses</option><option value="issued">Any dated file</option>
+            <option value="other">A file not marked closed</option><option value="closed">All matched files closed</option>
+            <option value="after">Issued after the latest visit</option><option value="mixed">Closed file with an Open issue</option>
+            <option value="heat">Adequate heat notice</option>
+          </select>
+        </div>
         <label id="extra" hidden><input type="checkbox" id="only"> <span id="extra-label"></span></label>
         <div class="actions"><button class="submit"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" stroke="currentColor" stroke-width="2.7" fill="none"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>Find records</button><button type="button" class="secondary" id="clear">Clear filters</button></div>
       </form>
@@ -34,16 +45,17 @@
       <p class="hint">Search runs in this tab. Opening a source link sends the address or record identifier to the municipal data service.</p>
       <noscript><p>The address search needs JavaScript. Each <a href="./cities/">city guide</a> includes a neighbourhood example, source dates and municipal data links.</p></noscript>
     </section>
+    <a class="filing-start" href="./toronto-rental-orders/"><span aria-hidden="true">TO</span><b>Check Toronto orders and notices</b><span>Try a worked example →</span></a>
     <section class="report" aria-labelledby="results-heading">
       <div class="report-head"><h2 id="results-heading" tabindex="-1">Building records</h2><a href="#lookup" id="edit">Edit search ↑</a></div>
       <aside class="source-notes" aria-label="About these records">
         <h3 id="method">About the data</h3>
-        <p id="scope"></p><p id="dates" class="hint"></p><p class="hint" id="credit"></p>
+        <p id="scope"></p><p id="dates" class="hint"></p><p class="hint" id="credit"></p><div id="method-files"></div>
       </aside>
       <p id="status" role="status" aria-live="polite">Loading city records…</p>
       <div id="results"></div><div id="paging" class="actions" hidden><button id="prev" class="secondary">Previous</button><button id="next" class="secondary">Next</button></div>
     </section>
-    {{COMMITMENTS}}
+    <!-- case-study -->
     <section><h2>Read the municipal records</h2>
       <p>{{CITY_GUIDES}}</p>
       <p><a href="/field-notes/reading-halifax-vancouver-rental-records/">How to read rental building records from Halifax and Vancouver</a></p>

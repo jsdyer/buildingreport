@@ -15,6 +15,7 @@ class Evaluations(unittest.TestCase):
     def test_keep_registrations_and_dates_without_unit_suffix(self):
         later=TO|{"EVALUATION COMPLETED ON":"2026-01-01","CURRENT BUILDING EVAL SCORE":"90"}
         other=TO|{"SITE ADDRESS":"10 KING ST UNIT B","RSN":"12"}
+        self.assertTrue(toronto([TO])[0]["ambiguous"])
         rows=toronto([TO,later,other])
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["address"],"10 KING ST")

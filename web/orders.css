@@ -1,0 +1,80 @@
+[data-coolcode-commitments]{font-size:.98rem;margin:.5rem 0 .9rem}
+.toronto-files .buildings{background-image:url(./toronto.svg);aspect-ratio:570/226}
+.toronto-files .street h1{font-size:clamp(2.1rem,4.3vw,3.85rem);max-width:15ch}
+.eyebrow{font:700 .79rem/1.35 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#994322;margin:0 0 .6rem}
+.toronto-files #city{opacity:1;-webkit-text-fill-color:var(--ink)}
+#filing-filter{grid-column:3/-1}
+.filing-start{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;background:#ffe5b6;border-radius:.45rem;text-decoration:none;margin-top:1rem;padding:.7rem 1rem;color:#633021}
+.filing-start:hover b{text-decoration:underline}
+.filing-start span:first-child{border:1px solid;border-radius:3px;font:700 .83rem ui-monospace,monospace;padding:.2rem .34rem}
+.filing-start span:last-child{margin-left:auto;font-size:.94rem}
+.toronto-files .filing-start{display:none}
+#method-files details{background:#fff7e9;padding:.68rem;margin-bottom:0;font-size:.92rem}
+#method-files details p{margin:.6rem 0}
+.filing{margin:1rem 0;border-top:3px solid #1c5c51;padding:.8rem 0}
+.filing h4{font:700 1.4rem/1.2 Georgia,serif;margin:0 0 .25rem}
+.filing>.filing-date,.short,.timing,.defect,.note-status{font-size:.9rem;color:var(--muted)}
+.filing>a,.viewing>a{display:inline-block;padding:.4rem 0;font-weight:680}
+.counts{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:.4rem;margin:.8rem 0}
+.counts div{display:grid;gap:.21rem;background:#edf3ee;border-radius:.38rem;padding:.68rem;align-content:start}
+.counts div:nth-child(2){background:#ffe5be}
+.counts strong{font:700 1.65rem/1 ui-monospace,monospace}
+.counts span{font-size:.87rem;font-weight:650;line-height:1.22}
+.visit-line{font-size:.96rem}
+.jump{display:flex;flex-wrap:wrap;gap:.3rem .95rem}
+.jump button.secondary{padding:.2rem .05rem;border:none;text-decoration:underline;text-underline-offset:.22rem;font-size:.9rem}
+.filing .timeline{background:#f5f4ed;max-width:none}
+.timeline summary,.viewing summary{padding:.2rem 0}
+.timeline[open] summary{margin-bottom:.6rem}
+.timeline ol{list-style:none;margin:.75rem 0 0;padding:0}
+.timeline li{background:white;border:1px solid #dfded0;border-left:4px solid #58786a;border-radius:.32rem;padding:.9rem;margin:.52rem 0;font-size:1rem}
+.timeline li:last-child{margin-bottom:0}
+.date-row,.case-filter,.source-links{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+.date-row{justify-content:space-between;margin-bottom:.54rem}
+.date-row time{font:650 .95rem/1.4 ui-monospace,monospace;color:#574c40}
+.date-row .state{display:inline-block;font-size:.86rem;font-weight:650;padding:.16rem .5rem;border-radius:.26rem}
+.state.other{background:#ffe1b1;color:#78310b}
+.state.closed{background:#e4efeb;color:#234c47}
+.state.unknown{background:#eee}
+.source-links{font-size:.84rem;gap:.5rem .84rem}
+.source-links a{display:inline-block;padding:.3rem 0;overflow-wrap:anywhere}
+.case-filter button{padding:.36rem .68rem;min-height:2.5rem;font-size:.89rem}
+.case-filter [aria-pressed=true]{background:var(--deep);color:white}
+.conflict{font-size:.9rem;color:#77340e;background:#fff3dc;padding:.58rem;border-radius:.3rem}
+.viewing{margin-top:1rem;border-top:1px solid var(--line);padding:.6rem 0 0}
+.viewing details{max-width:none;background:#ffefd1}
+.viewing ul{list-style-type:square;padding-left:1.2rem}
+.viewing li{margin-bottom:.5rem}
+.viewing button{margin:.26rem .2rem .15rem 0}
+.viewing textarea{width:100%;font:inherit}
+.case-study{background:#fee6bb;padding:1.2rem;border:1px solid #dbb679;border-radius:.6rem}
+.case-study dl{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.case-study dl div{background:#fffbec;border-radius:.35rem;padding:.8rem;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.case-study dd{font:700 1.5rem ui-monospace,monospace;color:#224c41}
+.case-study dt{font-size:.92rem;margin-top:.25rem}
+.reading-guide p,.case-study p{max-width:68ch}
+.one-address{display:none}
+@media(min-width:52.1rem) and (max-width:66rem){#score-filter{grid-column:1/3}#filing-filter{grid-column:3}}
+@media(max-width:52rem){
+ #score-filter,#filing-filter{grid-column:1/-1;max-width:none}
+ .report{display:flex;flex-direction:column;align-items:stretch}
+ .source-notes{order:4;width:100%}
+ .case-study dl{grid-template-columns:1fr 1fr;gap:.5rem}
+}
+@media(max-width:32rem){
+ .filing-start span:last-child{margin-left:0}
+ .counts div{padding:.58rem .39rem}
+ .counts span{font-size:.8rem}
+ .counts strong{font-size:1.38rem}
+ #results article details.timeline{padding:.55rem}
+ .timeline li{padding:.68rem}
+ .case-filter button{padding:.35rem .5rem}
+ .source-links{gap:.25rem .68rem}
+ .toronto-files .buildings{max-height:6.2rem}
+ .case-study dl div{padding:.54rem}
+ .case-study dd{font-size:1.25rem}
+}
+@media print{
+ body.printing>*:not(.one-address){display:none!important}
+ .one-address{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:11pt/1.45 system-ui,sans-serif;text-align:left;color:black;background:white}
+}
