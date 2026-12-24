@@ -126,7 +126,9 @@ def collect(city):
         raise ValueError("Review the empty source before replacing the last successful capture")
     extra={}
     if city=="toronto":
-        extra["enforcement"]=toronto_orders.collect(CITIES[city],buildings,fetch)
+        path=DATA/"toronto.json"
+        previous=json.loads(path.read_text()) if path.exists() else None
+        extra["enforcement"]=toronto_orders.collect(CITIES[city],buildings,fetch,previous=previous)
     return {**extra,"city":city,"checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
             "source_updated_at":updated,"source_rows":len(rows),"buildings":len(buildings),"records":buildings}
 
@@ -147,6 +149,11 @@ def refresh(city):
         if path.exists():
             record = json.loads(path.read_text())
             status[name] = {k:record[k] for k in ("checked_at","source_updated_at","source_rows","buildings")}
+            if name=="toronto" and "enforcement" in record:
+                orders=record["enforcement"]
+                status[name].update(enforcement_retained=orders.get("retained",False),
+                                    enforcement_checked_at=orders.get("checked_at",record["checked_at"]),
+                                    enforcement_updated_at=orders["editions"]["Investigations"])
     write(DATA / "status.json",status)
     print(f"{city}: {capture['buildings']} published building addresses from {capture['source_rows']} source rows")
 

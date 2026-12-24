@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 import json
 import sys
 import unittest
@@ -43,9 +44,55 @@ class Orders(unittest.TestCase):
             with self.assertRaises(ValueError):to.attach([ONE.copy()],a,i,d)
     def test_changed_edition_prevents_publication(self):
         tables={'Addresses':[ADDRESS],'Investigations':[CASE],'Deficiencies':[DETAIL]}
-        with patch.object(to,'files',side_effect=[tables,{}]):
+        info={name:dict(updated='2026-12-20',rows=rows) for name,rows in tables.items()}
+        with patch.object(to,'files',side_effect=[info,{}]):
             with self.assertRaisesRegex(ValueError,'changed'):
-                to.collect({},[ONE.copy()],None,load=lambda table:table)
+                to.collect({},[ONE.copy()],None,load=lambda table:table['rows'])
+
+    def test_split_exports_keep_only_last_verified_join_until_recovery(self):
+        yesterday=(datetime.now(timezone.utc)-timedelta(days=1)).isoformat()
+        older='2026-12-20T20:00:00Z'
+        newer='2026-12-23T20:00:00Z'
+        old=dict(ONE,area='Ward',report='88')
+        prior=to.attach([old],[ADDRESS],[CASE],[DETAIL])
+        prior['editions']=dict.fromkeys(('Addresses','Investigations','Deficiencies'),older)
+        saved=dict(checked_at=yesterday,buildings=1,records=[old],enforcement=prior)
+        updated=dict(CASE,CURRENT_STATUS='Order Issued')
+        orphan=dict(CASE,_id='2',INVESTIGATION_ID='600')
+        info={'Addresses':dict(updated=older,rows=[ADDRESS]),
+              'Investigations':dict(updated=newer,rows=[updated,orphan]),
+              'Deficiencies':dict(updated=older,rows=[DETAIL])}
+        def run(previous=saved, **changes):
+            b=dict(ONE,area='Ward')
+            b.update(changes)
+            with patch.object(to,'files',return_value=info),patch.object(to,'report_links',return_value='2026-12-23'):
+                result=to.collect({},[b],None,load=lambda entry:entry['rows'],previous=previous)
+            return result,b
+        with patch('builtins.print') as notice:
+            result,b=run()
+        self.assertIn('Keeping orders last reconciled',notice.call_args.args[0])
+        self.assertTrue(result['retained'])
+        self.assertEqual(result['editions'],prior['editions'])
+        self.assertEqual(result['observedEditions']['Investigations'],newer)
+        self.assertEqual(result['checked_at'],yesterday)
+        self.assertEqual(b['files'][0]['state'],'Closed')
+        self.assertNotIn('report',b)
+        # A new evaluation check must never reset the seven-day allowance.
+        saved_again=dict(saved,enforcement=dict(result,checked_at=(datetime.now(timezone.utc)-timedelta(days=8)).isoformat()))
+        with self.assertRaisesRegex(ValueError,'seven-day'):run(saved_again)
+        for change in (dict(area='Other'),dict(evaluations=[{'id':'500'}]),dict(ambiguous=True)):
+            with self.assertRaisesRegex(ValueError,'identities'):run(**change)
+        with self.assertRaises(to.UnmatchedTables):run(None)
+        with self.assertRaisesRegex(ValueError,'Incomplete previous'):run(dict(saved,enforcement=dict(prior,files=2)))
+        info['Investigations']['rows'].append(dict(CASE,_id='3'))
+        with self.assertRaisesRegex(ValueError,'Duplicate investigation ID'):run()
+        info['Investigations']['rows'].pop()
+        info['Addresses']['updated']=info['Deficiencies']['updated']=newer
+        with self.assertRaises(to.UnmatchedTables):run()
+        info['Investigations']['rows']=[updated]
+        result,b=run(saved_again)
+        self.assertNotIn('retained',result)
+        self.assertEqual(b['files'][0]['state'],'Order Issued')
     def test_map_links_require_registration_and_address(self):
         cfg={'enforcement':{'mapLayer':'https://example.org/test'}}
         def query(url,**kwargs):

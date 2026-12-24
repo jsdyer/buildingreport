@@ -1,6 +1,6 @@
 import {filterRecords, visits, extraMatch} from "./model.mjs?v=3";
 
-import {matchesFile} from "./order-model.mjs";
+import {matchesFile,retentionNotice} from "./order-model.mjs";
 import {filingPanel,toolsPanel} from "./order-view.mjs";
 
 const focused=document.body.classList.contains("toronto-files");
@@ -254,7 +254,13 @@ async function selectCity(initial=false) {
         node("p","We match an exact civic address to a single registration. Files with multiple addresses or no issue date are excluded. The city includes active investigations and those closed in the last two years. We show only dated orders and notices."),
         node("p","The city’s separate map can also show fire, health and building code records. Report links require the same address and registration in its "+info.mapDate+" map index."),
         node("p","City editions (UTC) · "+Object.entries(dates).map(([name,stamp])=>name+" "+stamp.slice(0,16).replace("T"," ")).join(" · ")),source);
-      method.append(node("p",info.files.toLocaleString("en-CA")+" dated files matched "+info.addresses.toLocaleString("en-CA")+" addresses. Investigation data updated "+dates.Investigations.slice(0,10)+".","hint"),compact);
+      if (info.retained) {
+        const warning=node("p",retentionNotice(info));
+        warning.className="conflict";
+        method.append(warning);
+        compact.append(node("p","Last successful order check (UTC) · "+info.checked_at.slice(0,16).replace("T"," ")));
+      }
+      method.append(node("p",info.files.toLocaleString("en-CA")+" dated files matched "+info.addresses.toLocaleString("en-CA")+" addresses. Investigation data updated "+dates.Investigations.slice(0,10)+"."),compact);
     } else if (slug==="toronto") {
       el("filing-filter").hidden=true;el("filing").value="";
       el("method-files").textContent="Orders and notices are unavailable in this edition.";

@@ -111,6 +111,10 @@ def main():
                     city_data=json.loads((ROOT/f"web/data/{slug}.json").read_text())
                     page.goto(base+"?city="+slug)
                     expect(page.locator("#status")).to_contain_text(f"{city_data['buildings']} matching")
+                    if city_data.get("enforcement",{}).get("retained"):
+                        expect(page.locator("#method-files .conflict")).to_contain_text("Changes since then may be missing")
+                    else:
+                        expect(page.locator("#method-files .conflict")).to_have_count(0)
                     page.locator("#sample").click()
                     expect(page.locator("#q")).to_have_value(config[slug]["sample"])
                     if not page.locator("#results article").count():

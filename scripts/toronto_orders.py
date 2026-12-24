@@ -4,7 +4,7 @@ Never publish complaint text, unit locations, inspection notes or contact detail
 The city-map layer supplies report hyperlinks only, never replacement case counts.
 """
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import csv
 import io
 import re
@@ -68,16 +68,26 @@ STATES={'Closed','Order Issued','Notice Issued','Rescheduled','Order to Comply A
 DEF_STATES={'Open','Closed','Substantially Complete','Closed by PS Committee','Closed by SCJ Appeal'}
 
 
-def attach(buildings, addresses, investigations, deficiencies):
+class UnmatchedTables(ValueError):
+    """The three independently published tables don't cover the same cases."""
+
+
+def eligible_buildings(buildings):
     eligible={}
     counts=Counter(civic(b['address']) for b in buildings)
     for b in buildings:
         address=civic(b['address'])
         b['files']=[]
+        b.pop('excluded',None)
         if not b.get('ambiguous') and len({e['id'] for e in b['evaluations']})==1 and counts[address]==1:
             eligible[address]=b
         else:
             b['ambiguous']=True
+    return eligible
+
+
+def attach(buildings, addresses, investigations, deficiencies):
+    eligible=eligible_buildings(buildings)
     places=defaultdict(set)
     for key,row in checked(addresses):
         place=civic(row['ASSESSED_OR_MAILING_ADDRESS'])
@@ -85,13 +95,13 @@ def attach(buildings, addresses, investigations, deficiencies):
         places[key].add(place)
     details=defaultdict(Counter)
     for key,row in checked(deficiencies):
-        if key not in places or row['STATUS'] not in DEF_STATES:
-            raise ValueError('Unexpected deficiency status or ID')
+        if row['STATUS'] not in DEF_STATES:
+            raise ValueError('Unexpected deficiency status')
         details[key][row['STATUS']]+=1
     seen=set()
     for key,row in checked(investigations):
-        if key in seen or key not in places:
-            raise ValueError('Duplicate investigation or missing address')
+        if key in seen:
+            raise ValueError('Duplicate investigation ID')
         seen.add(key)
         kind=row['INVESTIGATION_TYPE'].strip()
         issued=re.fullmatch('(Order|Notice) Issued (.+)',kind)
@@ -100,6 +110,7 @@ def attach(buildings, addresses, investigations, deficiencies):
         if not issued:
             if dated:raise ValueError('Unexpected issued classification')
             continue
+        if key not in places:continue
         addresses=places[key]
         matched=addresses & eligible.keys()
         if not matched:continue
@@ -114,8 +125,11 @@ def attach(buildings, addresses, investigations, deficiencies):
         item=dict(id=key,date=day,kind=issued[1],topic=TOPICS[issued[2]],state=status or None,
                   deficiencies=dict(sorted(details[key].items())))
         eligible[next(iter(matched))]['files'].append(item)
-    if seen!=places.keys():
-        raise ValueError('The investigation and address tables differ')
+    if seen!=places.keys() or not details.keys()<=seen:
+        raise UnmatchedTables(
+            f"{len(seen-places.keys())} investigations without addresses, "
+            f"{len(places.keys()-seen)} address IDs and {len(details.keys()-seen)} "
+            "deficiency case IDs without investigations")
     for b in buildings:
         b['files'].sort(key=lambda f:(f['date'],f['id']),reverse=True)
     total=sum(len(b['files']) for b in buildings)
@@ -159,11 +173,50 @@ def report_links(settings, buildings, fetch):
     return datetime.fromtimestamp(edited/1000, timezone.utc).date().isoformat()
 
 
-def collect(settings, buildings, fetch, load=download):
+def retain_orders(buildings, previous, editions, now):
+    """Reuse only a complete, recent join against the exact same building identities."""
+    old=previous['enforcement']
+    checked=old['checked_at'] if old.get('retained') else previous['checked_at']
+    if not timedelta(0)<=now-datetime.fromisoformat(checked)<=timedelta(days=7):
+        raise ValueError('Last reconciled Toronto orders are outside the seven-day retention window')
+    if any(stamp<old['editions'][table] for table,stamp in editions.items()):
+        raise ValueError('Toronto investigation export moved backwards')
+
+    def identity(b):
+        return (b['address'],b['area'],frozenset(e['id'] for e in b['evaluations']),bool(b.get('ambiguous')))
+
+    # Erase all tentative matches and exclusions before using the previous join.
+    eligible_buildings(buildings)
+    saved={identity(b):b for b in previous['records']}
+    if (len(saved)!=previous['buildings'] or len(saved)!=len(buildings)
+            or saved.keys()!={identity(b) for b in buildings}):
+        raise ValueError('Cannot retain orders across changed Toronto building identities')
+    ids=[f['id'] for b in saved.values() for f in b['files']]
+    if (not ids or len(ids)!=len(set(ids)) or len(ids)!=old['files']
+            or sum(bool(b['files']) for b in saved.values())!=old['addresses']):
+        raise ValueError('Incomplete previous Toronto orders')
+    for b in buildings:
+        prior=saved[identity(b)]
+        b['files']=prior['files']
+        if 'excluded' in prior:b['excluded']=prior['excluded']
+    return dict(files=old['files'], addresses=old['addresses'], editions=old['editions'],
+                retained=True, checked_at=checked, observedEditions=editions)
+
+
+def collect(settings, buildings, fetch, load=download, *, previous=None):
     info=files(settings,fetch)
-    summary=attach(buildings, load(info['Addresses']), load(info['Investigations']), load(info['Deficiencies']))
+    editions={name:entry['updated'] for name,entry in info.items()}
+    try:
+        summary=attach(buildings, load(info['Addresses']), load(info['Investigations']), load(info['Deficiencies']))
+    except UnmatchedTables as exc:
+        if not previous or len({stamp[:10] for stamp in editions.values()})==1:
+            raise
+        summary=retain_orders(buildings, previous, editions, datetime.now(timezone.utc))
+        print(f"::warning::Toronto's exports cover different dates ({exc}). "
+              f"Keeping orders last reconciled {summary['checked_at']}.")
+    else:
+        summary['editions']=editions
     if files(settings,fetch)!=info:
         raise ValueError('Toronto investigation data changed during download')
-    summary['editions']={name:entry['updated'] for name,entry in info.items()}
     summary['mapDate']=report_links(settings,buildings,fetch)
     return summary

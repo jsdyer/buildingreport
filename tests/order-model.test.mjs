@@ -37,4 +37,7 @@ test('printed viewing note separates statuses and includes sources and latest ev
   assert.ok(text.includes(config.enforcement.source));
   assert.match(text,/dated inspection/);assert.match(text,/2026-08-03/);
   assert.match(noteQuestions({...row,files:[]},detail).join(' '),/recent orders/);
+  assert.doesNotMatch(text,/Changes since then/);
+  const held={...capture,enforcement:{...capture.enforcement,retained:true}};
+  assert.match(viewingNote(row,detail,config,held),/Orders and notices are from 2026-09-30.*Changes since then/);
 });

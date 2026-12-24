@@ -32,6 +32,8 @@ def publish(stage, tool, page, render):
     if extra:
         info=f"""<p>In this edition, {extra['files']:,} dated files matched {extra['addresses']:,} of {data['buildings']:,} RentSafeTO addresses. We exclude cases with multiple addresses and withhold matches for shared registrations. A missing match cannot rule out a violation.</p>
         <p>Investigation data updated {extra['editions']['Investigations'][:10]}. Evaluations updated {data['source_updated_at'][:10]}. Checked {data['checked_at'][:10]}.</p>"""
+        if extra.get('retained'):
+            info+=f"""<p class="conflict">Toronto’s newer files disagree on investigation IDs. Orders and notices were last matched on {extra['checked_at'][:10]}. More recent changes may be missing.</p>"""
     note+=f"""<section class="reading-guide"><h2>What does Closed mean here?</h2>
         <p>Toronto publishes the status of the whole investigation and separate statuses for the individual issues, called deficiencies. One file can have many issues. A closed file can still contain an issue marked Open. Ask to see a recent inspection or confirmation of the work.</p>
         <p>Municipal Licensing &amp; Standards includes active investigations and those closed in the last two years. This lookup includes only dated orders and notices. The city’s separate violations map can also show fire, health and building code records.</p>

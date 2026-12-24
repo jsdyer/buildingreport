@@ -59,12 +59,19 @@ export function noteQuestions(row,visits) {
   return [...new Set(lines)];
 }
 
+export function retentionNotice(orders) {
+  if (!orders?.retained) return "";
+  return "Orders and notices are from "+orders.editions.Investigations.slice(0,10)+
+    ". Toronto’s newer files don’t match by investigation ID. Changes since then may be missing.";
+}
+
 export function viewingNote(row,visits,settings,snapshot) {
   const date=snapshot.enforcement?.editions?.Investigations?.slice(0,10);
   const files=row.files||[];
   const label=files.length?["", "Dated municipal files · "+date,...files.map(f=>
     [f.date,f.topic,f.kind,f.state||"Status unreported",...Object.entries(f.deficiencies).map(([k,v])=>v+" "+k+" (deficiency)")].join(" · "))]:[];
   return [row.address+" · "+settings.name, "Building Report · checked "+snapshot.checked_at.slice(0,10),
+    ...[retentionNotice(snapshot.enforcement)].filter(Boolean),
     ...visits.map(v=>[v.title||"",...v.fields.map(([name,value])=>name+" · "+value)].filter(Boolean).join("\n")),
     ...label, "", "Questions for the viewing", ...noteQuestions(row,visits).map(t=>"□ "+t),
     "", "Check the dated municipal records. This summary cannot confirm a repair or current conditions inside a suite.",settings.source,
