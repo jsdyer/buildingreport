@@ -73,6 +73,8 @@ class Orders(unittest.TestCase):
         self.assertIn('Keeping orders last reconciled',notice.call_args.args[0])
         self.assertTrue(result['retained'])
         self.assertEqual(result['editions'],prior['editions'])
+        self.assertEqual(result['unmatchedCounts'],dict(investigations_without_address=1,
+                         address_ids_without_investigation=0,deficiency_case_ids_without_investigation=0))
         self.assertEqual(result['observedEditions']['Investigations'],newer)
         self.assertEqual(result['checked_at'],yesterday)
         self.assertEqual(b['files'][0]['state'],'Closed')
@@ -93,6 +95,55 @@ class Orders(unittest.TestCase):
         result,b=run(saved_again)
         self.assertNotIn('retained',result)
         self.assertEqual(b['files'][0]['state'],'Order Issued')
+        self.assertNotIn('unmatchedCounts',result)
+
+    def test_complete_but_regressing_exports_cannot_replace_a_verified_edition(self):
+        prior='2026-12-20T13:00:00Z'
+        published=dict.fromkeys(('Addresses','Investigations','Deficiencies'),prior)
+        previous=dict(enforcement=dict(editions=published))
+        for table in published:
+            info={k:dict(updated=prior) for k in published}
+            info[table]['updated']='2026-12-19T13:00:00Z'
+            with self.subTest(table=table), patch.object(to,'files',return_value=info), \
+                    patch.object(to,'attach') as join, self.assertRaisesRegex(ValueError,'backwards'):
+                to.collect({},[ONE.copy()],None,load=lambda entry:[],previous=previous)
+            join.assert_not_called()
+
+    def test_only_counts_cross_the_unmatched_boundary(self):
+        addresses=[ADDRESS,dict(ADDRESS,_id='2',INVESTIGATION_ID='750')]
+        details=[dict(DETAIL,_id='2',INVESTIGATION_ID='888'),dict(DETAIL,_id='3',INVESTIGATION_ID='888')]
+        with self.assertRaises(to.UnmatchedTables) as failure:
+            to.attach([ONE.copy()],addresses,[CASE],details)
+        self.assertEqual(failure.exception.counts,dict(investigations_without_address=0,
+                         address_ids_without_investigation=1,deficiency_case_ids_without_investigation=1))
+        self.assertNotIn('888',str(failure.exception))
+
+    def test_retention_status_reports_attempt_and_clears_after_recovery(self):
+        from tempfile import TemporaryDirectory
+        import refresh
+        editions={'Investigations':'2026-12-20T10:00:00Z'}
+        observed={'Investigations':'2026-12-21T10:00:00Z'}
+        counts=to.UnmatchedTables(5,2,1).counts
+        cases=dict(retained=True,checked_at='2026-12-20T11:00:00Z',editions=editions,
+                   observedEditions=observed,unmatchedCounts=counts)
+        capture=dict(enforcement=cases,checked_at='2026-12-21T11:00:00Z',
+                     source_updated_at='2026-12-21T10:05:00Z',source_rows=1,buildings=1)
+        with TemporaryDirectory() as tmp, patch.object(refresh,'DATA',Path(tmp)), \
+                patch.object(refresh,'collect',return_value=capture),patch('builtins.print'):
+            def check():
+                refresh.refresh('toronto')
+                return json.loads((Path(tmp)/'status.json').read_text())['toronto']
+            old=check()
+            self.assertEqual(old['enforcement_unmatched'],counts)
+            self.assertEqual(old['enforcement_observed'],observed)
+            self.assertEqual(old['enforcement_checked_at'],cases['checked_at'])
+            self.assertEqual(old['enforcement_updated_at'],editions['Investigations'])
+            capture['enforcement']=dict(editions=observed)
+            new=check()
+            self.assertNotIn('enforcement_unmatched',new)
+            self.assertNotIn('enforcement_observed',new)
+            self.assertEqual(new['enforcement_checked_at'],capture['checked_at'])
+
     def test_map_links_require_registration_and_address(self):
         cfg={'enforcement':{'mapLayer':'https://example.org/test'}}
         def query(url,**kwargs):

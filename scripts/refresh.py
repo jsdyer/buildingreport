@@ -154,6 +154,9 @@ def refresh(city):
                 status[name].update(enforcement_retained=orders.get("retained",False),
                                     enforcement_checked_at=orders.get("checked_at",record["checked_at"]),
                                     enforcement_updated_at=orders["editions"]["Investigations"])
+                if orders.get("retained") and "unmatchedCounts" in orders:
+                    status[name].update(enforcement_unmatched=orders["unmatchedCounts"],
+                                        enforcement_observed=orders["observedEditions"])
     write(DATA / "status.json",status)
     print(f"{city}: {capture['buildings']} published building addresses from {capture['source_rows']} source rows")
 

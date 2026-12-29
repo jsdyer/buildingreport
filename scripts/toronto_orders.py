@@ -71,6 +71,15 @@ DEF_STATES={'Open','Closed','Substantially Complete','Closed by PS Committee','C
 class UnmatchedTables(ValueError):
     """The three independently published tables don't cover the same cases."""
 
+    def __init__(self, no_address, no_investigation, orphan_deficiencies):
+        # Preserve counts for diagnosis without publishing excluded IDs or rows.
+        self.counts = dict(investigations_without_address=no_address,
+                           address_ids_without_investigation=no_investigation,
+                           deficiency_case_ids_without_investigation=orphan_deficiencies)
+        super().__init__(f"{no_address} investigations without addresses, "
+                         f"{no_investigation} address IDs and {orphan_deficiencies} "
+                         "deficiency case IDs without investigations")
+
 
 def eligible_buildings(buildings):
     eligible={}
@@ -126,10 +135,7 @@ def attach(buildings, addresses, investigations, deficiencies):
                   deficiencies=dict(sorted(details[key].items())))
         eligible[next(iter(matched))]['files'].append(item)
     if seen!=places.keys() or not details.keys()<=seen:
-        raise UnmatchedTables(
-            f"{len(seen-places.keys())} investigations without addresses, "
-            f"{len(places.keys()-seen)} address IDs and {len(details.keys()-seen)} "
-            "deficiency case IDs without investigations")
+        raise UnmatchedTables(len(seen-places.keys()), len(places.keys()-seen), len(details.keys()-seen))
     for b in buildings:
         b['files'].sort(key=lambda f:(f['date'],f['id']),reverse=True)
     total=sum(len(b['files']) for b in buildings)
@@ -179,8 +185,6 @@ def retain_orders(buildings, previous, editions, now):
     checked=old['checked_at'] if old.get('retained') else previous['checked_at']
     if not timedelta(0)<=now-datetime.fromisoformat(checked)<=timedelta(days=7):
         raise ValueError('Last reconciled Toronto orders are outside the seven-day retention window')
-    if any(stamp<old['editions'][table] for table,stamp in editions.items()):
-        raise ValueError('Toronto investigation export moved backwards')
 
     def identity(b):
         return (b['address'],b['area'],frozenset(e['id'] for e in b['evaluations']),bool(b.get('ambiguous')))
@@ -206,12 +210,17 @@ def retain_orders(buildings, previous, editions, now):
 def collect(settings, buildings, fetch, load=download, *, previous=None):
     info=files(settings,fetch)
     editions={name:entry['updated'] for name,entry in info.items()}
+    if previous and previous.get('enforcement'):
+        published=previous['enforcement']['editions']
+        if editions.keys()!=published.keys() or any(editions[k]<published[k] for k in published):
+            raise ValueError('Toronto investigation export moved backwards or changed scope')
     try:
         summary=attach(buildings, load(info['Addresses']), load(info['Investigations']), load(info['Deficiencies']))
     except UnmatchedTables as exc:
         if not previous or len({stamp[:10] for stamp in editions.values()})==1:
             raise
         summary=retain_orders(buildings, previous, editions, datetime.now(timezone.utc))
+        summary['unmatchedCounts']=exc.counts
         print(f"::warning::Toronto's exports cover different dates ({exc}). "
               f"Keeping orders last reconciled {summary['checked_at']}.")
     else:
